@@ -142,8 +142,7 @@ return [
     't_autodelete' => 'Auto-Löschen',
     'autodelete_q' => 'Wann soll ich die Dateien von {title} aus dem Chat des Empfängers löschen?',
     'autodelete_q_default' => 'Wann soll ich Dateien aus dem Chat des Empfängers löschen?',
-    'autodelete_max' => 'Die längste wählbare Zeit ist 5 Min.',
-
+    'autodelete_max' => "Kostenlos: bis zu 5 Min. ⭐ Pro: 30 Min oder 60 Min.",
     't_timezone' => 'Zeitzone',
     'timezone_text' => 'Für die Daten in deinen Links und Statistiken.',
 
@@ -235,6 +234,10 @@ return [
     'too_fast' => 'Du sendest Dateien zu schnell. Warte {s} Sekunden und sende dann den Rest. Dateien, die du während der Wartezeit sendest, werden nicht gespeichert.',
     'ready_again' => 'Du kannst wieder Dateien senden.',
     'many_free_split' => 'Kostenlos: Je {max} Dateien werden zu einem eigenen Link. ⭐ Mit Pro kommen alle in einen Link.',
+    'pro_only_short' => "Nur Pro",
+    'autodelete_pro_only' => "Automatisches Löschen nach 30 Min und 60 Min gibt es mit ⭐ Pro. Deine Zuschauer haben mehr Zeit für die Dateien.\n\nPro kostet {n} ⭐ – einmal zahlen, für immer: keine Werbung, speichern und weiterleiten, unbegrenzte Dateien.",
+    'pro_gifted' => "Ein Admin hat dir <b>OmniFiles Pro</b> geschenkt ✨ Keine Werbung, Dateien speichern und weiterleiten, unbegrenzte Dateien und automatisches Löschen nach 30 / 60 Min.",
+    'pro_point_autodelete' => "Automatisch löschen nach 30 Min oder 60 Min (kostenlos: bis zu 5 Min).",
     'pro_point2' => 'Einmal zahlen, für immer deins.',
     'pro_point3' => '{n} Stars.',
     'pro_active' => 'Du bist Pro ✨ Für immer ohne Werbung. Danke!',

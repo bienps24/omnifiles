@@ -141,7 +141,8 @@ final class Deliver
             array_push($sent, ...$ids);
         }
 
-        $minutes = intdiv((int) $link['autodelete_sec'], 60);
+        $seconds = self::autodeleteFor($c, $link);
+        $minutes = intdiv($seconds, 60);
         $text = Ui::e($c, 'clock', '⏲') . ' ' . $c->t('files_will_delete', ['n' => $minutes]);
         if ($link['resend']) {
             $text .= "\n🔁 " . $c->t('files_resend_hint');
@@ -182,7 +183,7 @@ final class Deliver
         if ($sent) {
             Db::q(
                 'INSERT INTO deletions (bot_id, chat_id, message_ids, due_at) VALUES (?, ?, ?::bigint[], ?)',
-                [$c->botId(), $c->chatId, '{' . implode(',', $sent) . '}', gmdate('c', time() + (int) $link['autodelete_sec'])]
+                [$c->botId(), $c->chatId, '{' . implode(',', $sent) . '}', gmdate('c', time() + $seconds)]
             );
         }
 
@@ -193,6 +194,16 @@ final class Deliver
              ON CONFLICT (link_id, user_id) DO UPDATE SET times = opens.times + 1, last_at = now()',
             [(int) $link['id'], $c->uid, $isNewUser]
         );
+    }
+
+    /** The link's auto-delete time; 30 min / 60 min work only while the link owner is Pro. */
+    private static function autodeleteFor(Ctx $c, array $link): int
+    {
+        $seconds = (int) $link['autodelete_sec'];
+        if (in_array($seconds, \Links::AUTODELETE_PRO, true) && !Ctx::proOn($c->bot, (int) $link['owner_id'])) {
+            return \Links::AUTODELETE_FREE_MAX;
+        }
+        return $seconds;
     }
 
     /**

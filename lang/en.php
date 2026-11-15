@@ -153,8 +153,7 @@ return [
     't_autodelete' => 'Auto-delete',
     'autodelete_q' => 'When should I delete the files of {title} from the chat of the person who got them?',
     'autodelete_q_default' => 'When should I delete files from the chat of the person who got them?',
-    'autodelete_max' => 'The longest time you can choose is 5 min.',
-
+    'autodelete_max' => "Free: up to 5 min. ⭐ Pro: 30 min or 60 min.",
     't_timezone' => 'Time zone',
     'timezone_text' => 'Used for dates in your links and stats.',
 
@@ -250,6 +249,10 @@ return [
     'too_fast' => 'You\'re sending files too fast. Please wait {s} seconds, then send the rest. Files sent while you wait won\'t be saved.',
     'ready_again' => 'You can send files again.',
     'many_free_split' => 'Free: every {max} files become their own link. ⭐ Pro puts them all in one link.',
+    'pro_only_short' => "Pro only",
+    'autodelete_pro_only' => "30 min and 60 min auto-delete are for ⭐ Pro. Your viewers get more time with the files.\n\nPro is {n} ⭐, paid once, yours forever: no ads, save and forward, unlimited files.",
+    'pro_gifted' => "An admin gave you <b>OmniFiles Pro</b> ✨ No ads, save and forward files, unlimited files and 30 / 60 min auto-delete.",
+    'pro_point_autodelete' => "Auto-delete after 30 min or 60 min (free: up to 5 min).",
     'pro_point2' => 'Paid once, yours forever.',
     'pro_point3' => '{n} Stars.',
     'pro_active' => "You're Pro ✨ No ads, forever. Thank you!",

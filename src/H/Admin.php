@@ -18,6 +18,8 @@ use Ui;
  *   /banbot <@username|id>  /unbanbot <@username|id>
  *   /link <code or link>    who uploaded a link, what is in it
  *   /user <id|@username>    everything about one user: uploads, reports, bots
+ *   /addpro <id|@username>  give Pro by hand (the user gets a message)
+ *   /delpro <id|@username>  take Pro back
  *   /emojis                 every emoji the bot uses: Premium or still normal
  *   /setemoji 🔗📁✅         (Premium emoji) each replaces the normal emoji it is based on
  *   /setemoji 🗂 <Premium>   the Premium emoji replaces 🗂
@@ -73,6 +75,10 @@ final class Admin
                 return true;
             case '/user':
                 self::userInfo($c, $arg);
+                return true;
+            case '/addpro':
+            case '/delpro':
+                self::setPro($c, $arg, $command === '/addpro');
                 return true;
             case '/link':
                 self::linkInfo($c, $arg);
@@ -503,14 +509,66 @@ final class Admin
         );
     }
 
-    /** /user <id or @username>: everything about one person. */
-    private static function userInfo(Ctx $c, string $arg): void
+    /** A user id from "123456789" or "@username" (any bot they used), 0 if unknown. */
+    private static function resolveUser(string $arg): int
     {
         $arg = trim($arg);
-        $userId = ctype_digit($arg) ? (int) $arg : (int) Db::val(
+        if (ctype_digit($arg)) {
+            return (int) $arg;
+        }
+        return (int) Db::val(
             'SELECT user_id FROM users WHERE lower(username) = lower(?) ORDER BY last_seen DESC LIMIT 1',
             [ltrim($arg, '@')]
         );
+    }
+
+    /** /addpro and /delpro: give or take back Pro by hand (no payment). */
+    private static function setPro(Ctx $c, string $arg, bool $on): void
+    {
+        $userId = self::resolveUser($arg);
+        if ($userId === 0) {
+            $c->say('Usage: <code>/' . ($on ? 'addpro' : 'delpro') . ' 123456789</code> or <code>/' . ($on ? 'addpro' : 'delpro') . ' @username</code>'
+                . ($arg !== '' && !ctype_digit(trim($arg)) ? "\n\n❌ No user with that @username has used the bot. Use their id." : ''));
+            return;
+        }
+        $was = (bool) Ctx::account($userId)['is_pro'];
+        if ($on) {
+            Db::q('UPDATE accounts SET is_pro = TRUE, pro_since = COALESCE(pro_since, now()) WHERE user_id = ?', [$userId]);
+        } else {
+            Db::q('UPDATE accounts SET is_pro = FALSE, pro_since = NULL WHERE user_id = ?', [$userId]);
+        }
+        App::log(($on ? 'addpro ' : 'delpro ') . $userId . ' by admin ' . $c->uid);
+
+        if ($was === $on) {
+            $c->say(($on ? '⭐ Already Pro: ' : 'ℹ️ Not Pro: ') . self::person($userId));
+            return;
+        }
+        $c->say(($on ? '⭐ Pro given to ' : '✅ Pro removed from ') . self::person($userId)
+            . ($on ? "\nThey get no ads, save and forward, unlimited files and 30 / 60 min auto-delete." : ''));
+        if ($on) {
+            self::tellProGift($userId);
+        }
+    }
+
+    /** Message the user from the main bot: they got Pro from the admin. */
+    private static function tellProGift(int $userId): void
+    {
+        $main = Db::one('SELECT * FROM bots WHERE is_main LIMIT 1');
+        $u = $main ? Db::one('SELECT lang FROM users WHERE bot_id = ? AND user_id = ?', [(int) $main['id'], $userId]) : null;
+        if ($u === null) {
+            return; // never opened the main bot: Telegram won't let us message them
+        }
+        (new Tg((string) Crypto::decrypt($main['token_enc'])))->call('sendMessage', [
+            'chat_id' => $userId,
+            'text' => '🎁 ' . \Lang::t($u['lang'] ?: 'en', 'pro_gifted'),
+            'parse_mode' => 'HTML',
+        ]);
+    }
+
+    /** /user <id or @username>: everything about one person. */
+    private static function userInfo(Ctx $c, string $arg): void
+    {
+        $userId = self::resolveUser($arg);
         $seen = $userId ? Db::one('SELECT MIN(created_at) AS first, MAX(last_seen) AS last FROM users WHERE user_id = ?', [$userId]) : null;
         if (!$userId || $seen['first'] === null) {
             $c->say('Usage: <code>/user 123456789</code> or <code>/user @username</code>');

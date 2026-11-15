@@ -142,8 +142,7 @@ return [
     't_autodelete' => 'Hapus otomatis',
     'autodelete_q' => 'Kapan aku hapus file {title} dari chat penerimanya?',
     'autodelete_q_default' => 'Kapan aku hapus file dari chat penerimanya?',
-    'autodelete_max' => 'Waktu terlama yang bisa dipilih 5 menit.',
-
+    'autodelete_max' => "Gratis: maksimal 5 menit. ⭐ Pro: 30 menit atau 60 menit.",
     't_timezone' => 'Zona waktu',
     'timezone_text' => 'Dipakai untuk tanggal di link dan statistikmu.',
 
@@ -235,6 +234,10 @@ return [
     'too_fast' => 'Kamu mengirim file terlalu cepat. Tunggu {s} detik, lalu kirim sisanya. File yang dikirim saat menunggu tidak akan disimpan.',
     'ready_again' => 'Kamu bisa mengirim file lagi.',
     'many_free_split' => 'Gratis: setiap {max} file jadi link sendiri. ⭐ Pro menaruh semuanya dalam satu link.',
+    'pro_only_short' => "Khusus Pro",
+    'autodelete_pro_only' => "Hapus otomatis 30 menit dan 60 menit khusus ⭐ Pro. Penonton kamu punya waktu lebih lama untuk file-nya.\n\nPro seharga {n} ⭐, sekali bayar untuk selamanya: tanpa iklan, simpan dan teruskan, file tanpa batas.",
+    'pro_gifted' => "Admin memberimu <b>OmniFiles Pro</b> ✨ Tanpa iklan, simpan dan teruskan file, file tanpa batas, dan hapus otomatis 30 / 60 menit.",
+    'pro_point_autodelete' => "Hapus otomatis setelah 30 menit atau 60 menit (gratis: maksimal 5 menit).",
     'pro_point2' => 'Bayar sekali, milikmu selamanya.',
     'pro_point3' => '{n} Stars.',
     'pro_active' => 'Kamu Pro ✨ Tanpa iklan selamanya. Terima kasih!',

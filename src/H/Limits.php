@@ -377,9 +377,17 @@ final class Limits
         $question = $v['d'] ? $c->t('autodelete_q_default') : $c->t('autodelete_q', ['title' => self::header($c, $v)]);
         $caption = Ui::title($c, 'clock', '⏲', $c->t('t_autodelete')) . "\n\n"
             . Ui::quote($question . "\n\n💡 " . $c->t('autodelete_max'));
+        $pro = $c->isPro();
         $buttons = [];
         foreach (\Links::AUTODELETE_CHOICES as $sec) {
-            $buttons[] = Ui::btn($c, ($v['autodelete'] === $sec ? '✅ ' : '') . self::minutesLabel($c, $sec), "ads:$scope:$sec");
+            $locked = !$pro && in_array($sec, \Links::AUTODELETE_PRO, true);
+            $mark = $v['autodelete'] === $sec ? '✅ ' : ($locked ? '🔒 ' : '');
+            $buttons[] = Ui::btn(
+                $c,
+                $mark . self::minutesLabel($c, $sec) . ($locked ? ' ⭐' : ''),
+                "ads:$scope:$sec",
+                $locked ? 'primary' : null
+            );
         }
         Ui::show($c, 'auto_delete', $caption, [
             $buttons,
@@ -390,10 +398,32 @@ final class Limits
 
     public static function autodeleteSet(Ctx $c, string $scope, int $sec): void
     {
+        if (in_array($sec, \Links::AUTODELETE_PRO, true) && !$c->isPro()) {
+            self::proOnly($c, "ad:$scope");
+            return;
+        }
         if (in_array($sec, \Links::AUTODELETE_CHOICES, true)) {
             self::save($c, $scope, 'autodelete', $sec);
         }
         self::autodelete($c, $scope);
+    }
+
+    /** A free user tapped a 🔒 Pro choice: why, and the way to Pro (works on clones too). */
+    private static function proOnly(Ctx $c, string $back): void
+    {
+        $c->answer('🔒 ' . $c->t('pro_only_short'));
+        $caption = Ui::title($c, 'pro', '⭐', $c->t('t_pro')) . "\n\n"
+            . Ui::quote($c->t('autodelete_pro_only', ['n' => \App::proPrice()]));
+        Ui::show($c, 'pro', $caption, [
+            [Ui::urlBtn(
+                $c,
+                '⭐ ' . $c->t('btn_buy_pro', ['n' => \App::proPrice()]),
+                'https://t.me/' . \App::payBot() . '?start=ofiles_pro',
+                'success',
+                'star'
+            )],
+            [Ui::back($c, $back)],
+        ]);
     }
 
     /** Toggle resend / protect. $back: 'lm' (limits) or 'ad' (auto-delete screen). */

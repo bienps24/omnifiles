@@ -9,12 +9,16 @@ final class Links
         'expires' => null,        // seconds after creation, null = never
         'people' => null,         // max people, null = anyone
         'password_hash' => null,
-        'autodelete' => 300,      // 60 or 300 seconds
+        'autodelete' => 300,      // 60 or 300 seconds; Pro also 1800 or 3600
         'resend' => false,
         'protect' => false,
     ];
 
-    public const AUTODELETE_CHOICES = [60, 300];
+    public const AUTODELETE_CHOICES = [60, 300, 1800, 3600];
+    /** Auto-delete times only Pro users can pick. */
+    public const AUTODELETE_PRO = [1800, 3600];
+    /** What a Pro-only time falls back to when the owner is no longer Pro. */
+    public const AUTODELETE_FREE_MAX = 300;
 
     public static function defaults(array $user): array
     {

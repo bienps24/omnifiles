@@ -142,8 +142,7 @@ return [
     't_autodelete' => '自动删除',
     'autodelete_q' => '什么时候从领取者的聊天中删除 {title} 的文件？',
     'autodelete_q_default' => '什么时候从领取者的聊天中删除文件？',
-    'autodelete_max' => '最长可选 5 分钟。',
-
+    'autodelete_max' => "免费：最长 5 分钟。⭐ Pro：30 分钟或 60 分钟。",
     't_timezone' => '时区',
     'timezone_text' => '用于你的链接和统计中的日期。',
 
@@ -235,6 +234,10 @@ return [
     'too_fast' => '你发送文件太快了。请等待 {s} 秒后再发送剩下的文件。等待期间发送的文件不会被保存。',
     'ready_again' => '现在可以继续发送文件了。',
     'many_free_split' => '免费：每 {max} 个文件生成一个独立链接。⭐ Pro 可将全部文件放在一个链接里。',
+    'pro_only_short' => "仅限 Pro",
+    'autodelete_pro_only' => "30 分钟和 60 分钟自动删除仅限 ⭐ Pro。你的观看者可以有更多时间查看文件。\n\nPro 只需 {n} ⭐，一次付费，永久有效：无广告、可保存和转发、文件数量不限。",
+    'pro_gifted' => "管理员赠送了你 <b>OmniFiles Pro</b> ✨ 无广告、可保存和转发文件、文件数量不限，并可 30 / 60 分钟自动删除。",
+    'pro_point_autodelete' => "30 分钟或 60 分钟后自动删除（免费：最长 5 分钟）。",
     'pro_point2' => '一次付费，永久拥有。',
     'pro_point3' => '{n} Stars。',
     'pro_active' => '你已是 Pro ✨ 永久无广告。谢谢！',

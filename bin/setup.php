@@ -85,6 +85,8 @@ if ($admin) {
         ['command' => 'delemoji', 'description' => '🛠 /delemoji 🔗 → normal emoji again'],
         ['command' => 'link', 'description' => '🛠 /link <code>: who uploaded it'],
         ['command' => 'user', 'description' => '🛠 /user <id or @username>: user info'],
+        ['command' => 'addpro', 'description' => '🛠 /addpro <id or @username>: give Pro'],
+        ['command' => 'delpro', 'description' => '🛠 /delpro <id or @username>: remove Pro'],
         ['command' => 'banlink', 'description' => '🛠 /banlink <code or link>'],
         ['command' => 'unbanlink', 'description' => '🛠 /unbanlink <code or link>'],
         ['command' => 'banuser', 'description' => '🛠 /banuser <user id> (with links and bots)'],

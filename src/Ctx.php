@@ -113,13 +113,22 @@ final class Ctx
      */
     public function fileLimit(): ?int
     {
-        if ($this->uid !== null && (bool) self::account($this->uid)['is_pro']) {
-            return null;
+        return $this->uid !== null && self::proOn($this->bot, $this->uid) ? null : App::freeFileLimit();
+    }
+
+    /** The current user has Pro features on this bot. */
+    public function isPro(): bool
+    {
+        return $this->uid !== null && self::proOn($this->bot, $this->uid);
+    }
+
+    /** $userId has Pro features on $bot: their own Pro, or the bot is a clone whose owner is Pro. */
+    public static function proOn(array $bot, int $userId): bool
+    {
+        if ((bool) self::account($userId)['is_pro']) {
+            return true;
         }
-        if (!$this->isMain && (bool) self::account((int) $this->bot['owner_id'])['is_pro']) {
-            return null;
-        }
-        return App::freeFileLimit();
+        return empty($bot['is_main']) && (bool) self::account((int) $bot['owner_id'])['is_pro'];
     }
 
     /** Bot messages can't be forwarded or saved, except for Pro (same rule as ads). */

@@ -152,8 +152,7 @@ return [
     't_autodelete' => 'Auto-delete',
     'autodelete_q' => 'Kailan ko buburahin ang files ng {title} sa chat ng nakakuha?',
     'autodelete_q_default' => 'Kailan ko buburahin ang files sa chat ng nakakuha?',
-    'autodelete_max' => 'Pinakamatagal na puwedeng piliin ay 5 min.',
-
+    'autodelete_max' => "Free: hanggang 5 min. ⭐ Pro: 30 min o 60 min.",
     't_timezone' => 'Time zone',
     'timezone_text' => 'Ginagamit para sa mga petsa sa links at stats mo.',
 
@@ -247,6 +246,10 @@ return [
     'too_fast' => 'Masyado kang mabilis mag-send ng files. Maghintay ng {s} segundo, saka i-send ang natitira. Hindi mase-save ang files na ise-send mo habang naghihintay.',
     'ready_again' => 'Puwede ka na ulit mag-send ng files.',
     'many_free_split' => 'Free: bawat {max} files ay may sariling link. ⭐ Sa Pro, isang link lang para sa lahat.',
+    'pro_only_short' => "Pro lang",
+    'autodelete_pro_only' => "Para sa ⭐ Pro ang 30 min at 60 min na auto-delete. Mas mahaba ang oras ng viewers mo sa files.\n\nAng Pro ay {n} ⭐, isang bayad lang, habambuhay na: walang ads, puwedeng i-save at i-forward, at unlimited files.",
+    'pro_gifted' => "Binigyan ka ng admin ng <b>OmniFiles Pro</b> ✨ Walang ads, puwedeng i-save at i-forward ang files, unlimited files, at 30 / 60 min na auto-delete.",
+    'pro_point_autodelete' => "Auto-delete pagkatapos ng 30 min o 60 min (free: hanggang 5 min).",
     'pro_point2' => 'Isang bayad lang, sa iyo habambuhay.',
     'pro_point3' => '{n} Stars.',
     'pro_active' => 'Pro ka na ✨ Walang ads, habambuhay. Salamat!',

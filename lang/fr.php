@@ -142,8 +142,7 @@ return [
     't_autodelete' => 'Suppression auto',
     'autodelete_q' => 'Quand dois-je supprimer les fichiers de {title} du chat de la personne qui les a reçus ?',
     'autodelete_q_default' => 'Quand dois-je supprimer les fichiers du chat de la personne qui les a reçus ?',
-    'autodelete_max' => 'La durée maximale est de 5 min.',
-
+    'autodelete_max' => "Gratuit : jusqu'à 5 min. ⭐ Pro : 30 min ou 60 min.",
     't_timezone' => 'Fuseau horaire',
     'timezone_text' => 'Utilisé pour les dates de vos liens et statistiques.',
 
@@ -235,6 +234,10 @@ return [
     'too_fast' => 'Vous envoyez des fichiers trop vite. Attendez {s} secondes, puis envoyez le reste. Les fichiers envoyés pendant l\'attente ne seront pas enregistrés.',
     'ready_again' => 'Vous pouvez de nouveau envoyer des fichiers.',
     'many_free_split' => 'Gratuit : chaque lot de {max} fichiers devient son propre lien. ⭐ Pro les met tous dans un seul lien.',
+    'pro_only_short' => "Pro uniquement",
+    'autodelete_pro_only' => "La suppression automatique après 30 min et 60 min est réservée à ⭐ Pro. Vos visiteurs ont plus de temps avec les fichiers.\n\nPro coûte {n} ⭐, un seul paiement, pour toujours : sans pub, enregistrer et transférer, fichiers illimités.",
+    'pro_gifted' => "Un administrateur vous a offert <b>OmniFiles Pro</b> ✨ Sans pub, enregistrer et transférer les fichiers, fichiers illimités et suppression automatique après 30 / 60 min.",
+    'pro_point_autodelete' => "Suppression automatique après 30 min ou 60 min (gratuit : jusqu'à 5 min).",
     'pro_point2' => 'Payé une fois, à vous pour toujours.',
     'pro_point3' => '{n} Stars.',
     'pro_active' => 'Vous êtes Pro ✨ Sans pub, pour toujours. Merci !',

@@ -142,8 +142,7 @@ return [
     't_autodelete' => 'Otomatik sil',
     'autodelete_q' => '{title} dosyalarını alan kişinin sohbetinden ne zaman sileyim?',
     'autodelete_q_default' => 'Dosyaları alan kişinin sohbetinden ne zaman sileyim?',
-    'autodelete_max' => 'Seçebileceğin en uzun süre 5 dk.',
-
+    'autodelete_max' => "Ücretsiz: en fazla 5 dk. ⭐ Pro: 30 dk veya 60 dk.",
     't_timezone' => 'Saat dilimi',
     'timezone_text' => 'Bağlantılarındaki ve istatistiklerindeki tarihler için.',
 
@@ -235,6 +234,10 @@ return [
     'too_fast' => 'Dosyaları çok hızlı gönderiyorsun. {s} saniye bekle, sonra kalanları gönder. Beklerken gönderilen dosyalar kaydedilmez.',
     'ready_again' => 'Artık tekrar dosya gönderebilirsin.',
     'many_free_split' => 'Ücretsiz: her {max} dosya ayrı bir bağlantı olur. ⭐ Pro hepsini tek bağlantıda toplar.',
+    'pro_only_short' => "Sadece Pro",
+    'autodelete_pro_only' => "30 dk ve 60 dk otomatik silme ⭐ Pro içindir. İzleyicilerin dosyalar için daha fazla zamanı olur.\n\nPro {n} ⭐, tek seferlik ödeme, ömür boyu: reklamsız, kaydet ve ilet, sınırsız dosya.",
+    'pro_gifted' => "Bir yönetici sana <b>OmniFiles Pro</b> verdi ✨ Reklamsız, dosyaları kaydet ve ilet, sınırsız dosya ve 30 / 60 dk otomatik silme.",
+    'pro_point_autodelete' => "30 dk veya 60 dk sonra otomatik silme (ücretsiz: en fazla 5 dk).",
     'pro_point2' => 'Bir kez öde, sonsuza dek senin.',
     'pro_point3' => '{n} Stars.',
     'pro_active' => 'Pro\'sun ✨ Sonsuza dek reklamsız. Teşekkürler!',

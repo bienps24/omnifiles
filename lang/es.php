@@ -142,8 +142,7 @@ return [
     't_autodelete' => 'Auto-borrado',
     'autodelete_q' => '¿Cuándo borro los archivos de {title} del chat de quien los recibió?',
     'autodelete_q_default' => '¿Cuándo borro los archivos del chat de quien los recibió?',
-    'autodelete_max' => 'El tiempo máximo que puedes elegir es 5 min.',
-
+    'autodelete_max' => "Gratis: hasta 5 min. ⭐ Pro: 30 min o 60 min.",
     't_timezone' => 'Zona horaria',
     'timezone_text' => 'Se usa para las fechas de tus enlaces y estadísticas.',
 
@@ -235,6 +234,10 @@ return [
     'too_fast' => 'Estás enviando archivos demasiado rápido. Espera {s} segundos y luego envía el resto. Los archivos enviados mientras esperas no se guardarán.',
     'ready_again' => 'Ya puedes enviar archivos otra vez.',
     'many_free_split' => 'Gratis: cada {max} archivos forman su propio enlace. ⭐ Pro los pone todos en un enlace.',
+    'pro_only_short' => "Solo Pro",
+    'autodelete_pro_only' => "El borrado automático de 30 min y 60 min es para ⭐ Pro. Tus espectadores tienen más tiempo con los archivos.\n\nPro cuesta {n} ⭐, un solo pago para siempre: sin anuncios, guardar y reenviar, archivos ilimitados.",
+    'pro_gifted' => "Un administrador te dio <b>OmniFiles Pro</b> ✨ Sin anuncios, guarda y reenvía archivos, archivos ilimitados y borrado automático de 30 / 60 min.",
+    'pro_point_autodelete' => "Borrado automático a los 30 min o 60 min (gratis: hasta 5 min).",
     'pro_point2' => 'Pagas una vez, es tuyo para siempre.',
     'pro_point3' => '{n} Stars.',
     'pro_active' => 'Eres Pro ✨ Sin anuncios, para siempre. ¡Gracias!',

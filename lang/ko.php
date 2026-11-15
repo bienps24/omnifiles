@@ -142,8 +142,7 @@ return [
     't_autodelete' => '자동 삭제',
     'autodelete_q' => '{title}의 파일을 받은 사람의 채팅에서 언제 삭제할까요?',
     'autodelete_q_default' => '파일을 받은 사람의 채팅에서 언제 삭제할까요?',
-    'autodelete_max' => '최대 5분까지 고를 수 있어요.',
-
+    'autodelete_max' => "무료: 최대 5분. ⭐ Pro: 30분 또는 60분.",
     't_timezone' => '시간대',
     'timezone_text' => '링크와 통계의 날짜에 쓰여요.',
 
@@ -235,6 +234,10 @@ return [
     'too_fast' => '파일을 너무 빨리 보내고 있어요. {s}초 기다린 뒤 나머지를 보내 주세요. 기다리는 동안 보낸 파일은 저장되지 않아요.',
     'ready_again' => '이제 다시 파일을 보낼 수 있어요.',
     'many_free_split' => '무료: 파일 {max}개마다 링크가 따로 만들어져요. ⭐ Pro는 전부 하나의 링크에 담아요.',
+    'pro_only_short' => "Pro 전용",
+    'autodelete_pro_only' => "30분·60분 자동 삭제는 ⭐ Pro 전용이에요. 시청자가 파일을 볼 시간이 더 길어져요.\n\nPro는 {n} ⭐, 한 번 결제로 평생: 광고 없음, 저장 및 전달, 파일 무제한.",
+    'pro_gifted' => "관리자가 <b>OmniFiles Pro</b>를 선물했어요 ✨ 광고 없음, 파일 저장 및 전달, 파일 무제한, 30 / 60분 자동 삭제.",
+    'pro_point_autodelete' => "30분 또는 60분 후 자동 삭제 (무료: 최대 5분).",
     'pro_point2' => '한 번 결제로 평생 사용.',
     'pro_point3' => '{n} Stars.',
     'pro_active' => 'Pro 사용 중 ✨ 평생 광고 없음. 감사합니다!',
