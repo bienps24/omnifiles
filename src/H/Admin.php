@@ -618,19 +618,25 @@ final class Admin
             ? '🔗 <b>Links by</b> ' . self::person($uploader) . "\n"
             : "🔗 <b>All links</b>\n";
         $lines = [];
-        $buttons = [];
-        foreach ($links as $l) {
+        $rows = [];
+        foreach ($links as $i => $l) {
+            // Numbered across pages, so "View 12" on the button matches "12." in the list
+            $n = $page * self::PAGE + $i + 1;
             $flags = ($l['banned'] ? ' ⛔' : '') . ($l['password_hash'] ? ' 🔑' : '') . ($l['paused'] ? ' ⏸' : '');
-            $lines[] = '<b>' . Ui::esc(mb_strimwidth($l['title'], 0, 34, '…')) . "</b>$flags\n"
+            $lines[] = "<b>$n. " . Ui::esc(mb_strimwidth($l['title'], 0, 34, '…')) . "</b>$flags\n"
                 . "<code>{$l['code']}</code> · @{$l['username']} · " . date('M j, H:i', strtotime($l['created_at'])) . "\n"
-                . "📁 {$l['files']} files · 👁 {$l['people']} opened\n"
+                . '📁 ' . $l['files'] . ($l['files'] == 1 ? ' file' : ' files') . " · 👁 {$l['people']} opened\n"
                 . '📤 ' . self::person((int) $l['owner_id'], (int) $l['bot_id']);
-            $buttons[] = Ui::btn($c, '👁 ' . $l['code'], 'adm:vw:' . $l['id']);
+            $rows[] = [Ui::btn(
+                $c,
+                "👁 $n. " . mb_strimwidth($l['title'], 0, 30, '…'),
+                'adm:vw:' . $l['id']
+            )];
         }
-        $text = $head . 'Page ' . ($page + 1) . " of $pages · $total links\n\n"
+        $text = $head . 'Page ' . ($page + 1) . " of $pages · $total links\n"
+            . "Tap a button to see that link's files.\n\n"
             . ($lines ? implode("\n\n", $lines) : 'No links yet.');
 
-        $rows = array_chunk($buttons, 2);
         $nav = [];
         if ($page > 0) {
             $nav[] = Ui::btn($c, '◀️ Newer', 'adm:al:' . ($page - 1) . '.' . $uploader);
