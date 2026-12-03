@@ -18,6 +18,8 @@ use Ui;
  *   /banbot <@username|id>  /unbanbot <@username|id>
  *   /link <code or link>    who uploaded a link, what is in it
  *   /user <id|@username>    everything about one user: uploads, reports, bots
+ *   /alllinks [id|@username] every link, newest first, with who uploaded it; filter by uploader
+ *   /view <code or link>    see the files of any link yourself, then ban from there
  *   /addpro <id|@username>  give Pro by hand (the user gets a message)
  *   /delpro <id|@username>  take Pro back
  *   /emojis                 every emoji the bot uses: Premium or still normal
@@ -75,6 +77,22 @@ final class Admin
                 return true;
             case '/user':
                 self::userInfo($c, $arg);
+                return true;
+            case '/alllinks':
+                $uploader = trim($arg) === '' ? 0 : self::resolveUser($arg);
+                if (trim($arg) !== '' && $uploader === 0) {
+                    $c->say('❌ No user found. Use <code>/alllinks</code>, <code>/alllinks 123456789</code> or <code>/alllinks @username</code>');
+                    return true;
+                }
+                self::allLinks($c, 0, $uploader, false);
+                return true;
+            case '/view':
+                $link = self::findLink($arg);
+                if ($link === null) {
+                    $c->say('Usage: <code>/view abc123</code> or <code>/view https://t.me/OmniFilesApp?start=abc123</code>');
+                    return true;
+                }
+                self::view($c, $link, 0);
                 return true;
             case '/addpro':
             case '/delpro':
@@ -220,7 +238,7 @@ final class Admin
                 . "⚠️ Open reports: {$s['reports']}";
             $rows = [
                 [Ui::btn($c, '📢 Ads', 'adm:ads'), Ui::btn($c, '⚠️ Reports', 'adm:rep')],
-                [Ui::btn($c, '🔄 Refresh', 'adm:home')],
+                [Ui::btn($c, '🔗 All links', 'adm:al:0.0'), Ui::btn($c, '🔄 Refresh', 'adm:home')],
             ];
         } else {
             $text = '👥 Users: ' . (int) Db::val('SELECT COUNT(*) FROM users WHERE bot_id = ?', [$c->botId()]) . "\n"
@@ -261,6 +279,34 @@ final class Admin
                 return;
             case 'rep':
                 self::reports($c);
+                return;
+            case 'al':
+                [$page, $uploader] = array_map('intval', explode('.', $arg . '.0'));
+                self::allLinks($c, $page, $uploader, true);
+                return;
+            case 'vw':
+                [$linkId, $offset] = array_map('intval', explode('.', $arg . '.0'));
+                $link = Db::one('SELECT l.*, b.username FROM links l JOIN bots b ON b.id = l.bot_id WHERE l.id = ?', [$linkId]);
+                if ($link !== null) {
+                    $c->answer('Sending the files…');
+                    self::view($c, $link, $offset);
+                }
+                return;
+            case 'lb':
+                $link = Db::one('SELECT banned FROM links WHERE id = ?', [(int) $arg]);
+                if ($link !== null) {
+                    Db::q('UPDATE links SET banned = ? WHERE id = ?', [!$link['banned'], (int) $arg]);
+                    $c->answer($link['banned'] ? 'Link unbanned' : 'Link banned');
+                    self::refreshViewCard($c, (int) $arg);
+                }
+                return;
+            case 'ub':
+                $owner = (int) Db::val('SELECT owner_id FROM links WHERE id = ?', [(int) $arg]);
+                if ($owner) {
+                    self::banUser($owner, true);
+                    $c->answer('Uploader banned, with all their links');
+                    self::refreshViewCard($c, (int) $arg);
+                }
                 return;
             case 'rd':
                 self::reportScreen($c, (int) $arg);
@@ -438,7 +484,9 @@ final class Admin
 
     private static function reportButtons(Ctx $c, int $reportId, bool $panel): array
     {
+        $linkId = (int) Db::val('SELECT link_id FROM reports WHERE id = ?', [$reportId]);
         $rows = [
+            [Ui::btn($c, '👁 View files', 'adm:vw:' . $linkId, 'primary')],
             [
                 Ui::btn($c, '🚫 Ban link', 'adm:bl:' . $reportId, 'danger'),
                 Ui::btn($c, '⛔ Ban uploader', 'adm:bu:' . $reportId, 'danger'),
@@ -486,17 +534,19 @@ final class Admin
     /** /link <code or link>: who uploaded it, what is in it, reports. */
     private static function linkInfo(Ctx $c, string $arg): void
     {
-        $code = strtolower(trim(preg_replace('/^.*start=/', '', $arg)));
-        $l = $code === '' ? null : Db::one(
-            'SELECT l.*, b.username FROM links l JOIN bots b ON b.id = l.bot_id WHERE l.code = ? ORDER BY l.id DESC LIMIT 1',
-            [$code]
-        );
+        $l = self::findLink($arg);
         if ($l === null) {
             $c->say('Usage: <code>/link abc123</code> or <code>/link https://t.me/bot?start=abc123</code>');
             return;
         }
+        $c->say(self::linkCard($l), ['inline_keyboard' => self::linkButtons($c, $l)]);
+    }
+
+    /** Link info: where, what is in it, who uploaded it. */
+    private static function linkCard(array $l): string
+    {
         $reports = (int) Db::val('SELECT COUNT(*) FROM reports WHERE link_id = ?', [(int) $l['id']]);
-        $c->say(
+        return
             "🔗 <b>Link</b> · @{$l['username']}\n"
             . "https://t.me/{$l['username']}?start={$l['code']}\n"
             . Ui::esc($l['title']) . "\n"
@@ -505,8 +555,160 @@ final class Admin
             . ($l['banned'] ? ' · ⛔ banned' : '') . "\n\n"
             . "📤 <b>Uploaded by</b>\n"
             . self::person((int) $l['owner_id'], (int) $l['bot_id']) . "\n"
-            . self::uploaderStats((int) $l['owner_id'])
+            . self::uploaderStats((int) $l['owner_id']);
+    }
+
+    private static function linkButtons(Ctx $c, array $l, bool $withView = true): array
+    {
+        $rows = [];
+        if ($withView) {
+            $rows[] = [Ui::btn($c, '👁 View files', 'adm:vw:' . $l['id'], 'primary')];
+        }
+        $rows[] = [
+            $l['banned']
+                ? Ui::btn($c, '✅ Unban link', 'adm:lb:' . $l['id'], 'success')
+                : Ui::btn($c, '🚫 Ban link', 'adm:lb:' . $l['id'], 'danger'),
+            Ui::btn($c, '⛔ Ban uploader', 'adm:ub:' . $l['id'], 'danger'),
+        ];
+        return $rows;
+    }
+
+    /** A link from "abc123", "t.me/bot?start=abc123" or "https://t.me/bot?start=abc123". */
+    private static function findLink(string $arg): ?array
+    {
+        $arg = trim($arg);
+        if ($arg === '') {
+            return null;
+        }
+        $bot = null;
+        if (preg_match('~t\.me/([A-Za-z0-9_]+)\?start=([A-Za-z0-9_-]+)~', $arg, $m)) {
+            [$bot, $code] = [$m[1], strtolower($m[2])];
+        } else {
+            $code = strtolower(preg_replace('/^.*start=/', '', $arg));
+        }
+        return Db::one(
+            'SELECT l.*, b.username FROM links l JOIN bots b ON b.id = l.bot_id
+             WHERE l.code = ? AND (CAST(? AS TEXT) IS NULL OR lower(b.username) = lower(CAST(? AS TEXT)))
+             ORDER BY l.id DESC LIMIT 1',
+            [$code, $bot, $bot]
         );
+    }
+
+    /* ---------------- All links / view files ---------------- */
+
+    private const PAGE = 8;
+    private const VIEW_BATCH = 30;
+
+    /** Every link, newest first, 8 a page; optionally only one uploader's. */
+    private static function allLinks(Ctx $c, int $page, int $uploader, bool $edit): void
+    {
+        $where = $uploader ? 'WHERE l.owner_id = ' . $uploader : '';
+        $total = (int) Db::val("SELECT COUNT(*) FROM links l $where");
+        $pages = max(1, (int) ceil($total / self::PAGE));
+        $page = max(0, min($page, $pages - 1));
+        $links = Db::all(
+            "SELECT l.*, b.username,
+                    (SELECT COUNT(*) FROM files f WHERE f.link_id = l.id) AS files,
+                    (SELECT COUNT(*) FROM opens o WHERE o.link_id = l.id) AS people
+             FROM links l JOIN bots b ON b.id = l.bot_id $where
+             ORDER BY l.id DESC LIMIT " . self::PAGE . ' OFFSET ' . ($page * self::PAGE)
+        );
+
+        $head = $uploader
+            ? '🔗 <b>Links by</b> ' . self::person($uploader) . "\n"
+            : "🔗 <b>All links</b>\n";
+        $lines = [];
+        $buttons = [];
+        foreach ($links as $l) {
+            $flags = ($l['banned'] ? ' ⛔' : '') . ($l['password_hash'] ? ' 🔑' : '') . ($l['paused'] ? ' ⏸' : '');
+            $lines[] = '<b>' . Ui::esc(mb_strimwidth($l['title'], 0, 34, '…')) . "</b>$flags\n"
+                . "<code>{$l['code']}</code> · @{$l['username']} · " . date('M j, H:i', strtotime($l['created_at'])) . "\n"
+                . "📁 {$l['files']} files · 👁 {$l['people']} opened\n"
+                . '📤 ' . self::person((int) $l['owner_id'], (int) $l['bot_id']);
+            $buttons[] = Ui::btn($c, '👁 ' . $l['code'], 'adm:vw:' . $l['id']);
+        }
+        $text = $head . 'Page ' . ($page + 1) . " of $pages · $total links\n\n"
+            . ($lines ? implode("\n\n", $lines) : 'No links yet.');
+
+        $rows = array_chunk($buttons, 2);
+        $nav = [];
+        if ($page > 0) {
+            $nav[] = Ui::btn($c, '◀️ Newer', 'adm:al:' . ($page - 1) . '.' . $uploader);
+        }
+        if ($page < $pages - 1) {
+            $nav[] = Ui::btn($c, 'Older ▶️', 'adm:al:' . ($page + 1) . '.' . $uploader);
+        }
+        if ($nav) {
+            $rows[] = $nav;
+        }
+
+        $params = [
+            'chat_id' => $c->chatId,
+            'text' => $text,
+            'parse_mode' => 'HTML',
+            'link_preview_options' => ['is_disabled' => true],
+            'reply_markup' => ['inline_keyboard' => $rows],
+        ];
+        if ($edit && empty($c->callback['message']['photo'])) {
+            $c->tg->call('editMessageText', $params + ['message_id' => (int) $c->callback['message']['message_id']]);
+        } else {
+            $c->tg->call('sendMessage', $params);
+        }
+    }
+
+    /**
+     * Send a link's files to the admin (30 at a time), then the link card with ban buttons.
+     * Clone links are sent by that clone bot, because only it can send its files.
+     */
+    private static function view(Ctx $c, array $link, int $offset): void
+    {
+        $total = (int) Db::val('SELECT COUNT(*) FROM files WHERE link_id = ?', [(int) $link['id']]);
+        $files = Db::all(
+            'SELECT * FROM files WHERE link_id = ? ORDER BY position LIMIT ' . self::VIEW_BATCH . ' OFFSET ' . max(0, $offset),
+            [(int) $link['id']]
+        );
+        $bot = Db::one('SELECT * FROM bots WHERE id = ?', [(int) $link['bot_id']]);
+        $tg = $bot['is_main'] ? $c->tg : new Tg((string) Crypto::decrypt($bot['token_enc']));
+
+        $sent = $files ? Deliver::sendForReview($tg, (int) $c->chatId, $files) : 0;
+        if ($sent === null) {
+            $c->say("⚠️ This link is on the clone bot @{$link['username']}, and only that bot can send its files.\n"
+                . "Open @{$link['username']}, tap Start once, then tap 👁 View files again.");
+            return;
+        }
+
+        $shownTo = $offset + count($files);
+        $note = $total === 0
+            ? '📭 This link has no files.'
+            : "👁 Files " . ($offset + 1) . "–$shownTo of $total" . ($sent < count($files) ? ' · ' . (count($files) - $sent) . " couldn't be sent" : '')
+                . ($bot['is_main'] ? '' : " · sent by @{$link['username']}");
+        $rows = self::linkButtons($c, $link, false);
+        if ($shownTo < $total) {
+            array_unshift($rows, [Ui::btn($c, '👁 Next ' . min(self::VIEW_BATCH, $total - $shownTo) . ' files', 'adm:vw:' . $link['id'] . '.' . $shownTo, 'primary')]);
+        }
+        $c->say($note . "\n\n" . self::linkCard($link), ['inline_keyboard' => $rows]);
+    }
+
+    /** After a ban button on a link card: show the new state on the same card. */
+    private static function refreshViewCard(Ctx $c, int $linkId): void
+    {
+        $link = Db::one('SELECT l.*, b.username FROM links l JOIN bots b ON b.id = l.bot_id WHERE l.id = ?', [$linkId]);
+        $msg = $c->callback['message'] ?? null;
+        if ($link === null || $msg === null || !empty($msg['photo'])) {
+            return;
+        }
+        $old = $msg['reply_markup']['inline_keyboard'] ?? [];
+        $hasView = isset($old[0][0]['callback_data']) && str_starts_with($old[0][0]['callback_data'], 'adm:vw:' . $linkId)
+            && !str_contains($old[0][0]['callback_data'], '.');
+        $rows = self::linkButtons($c, $link, $hasView);
+        if (isset($old[0][0]['callback_data']) && str_contains($old[0][0]['callback_data'], 'adm:vw:' . $linkId . '.')) {
+            array_unshift($rows, $old[0]);
+        }
+        $c->tg->call('editMessageReplyMarkup', [
+            'chat_id' => $c->chatId,
+            'message_id' => (int) $msg['message_id'],
+            'reply_markup' => ['inline_keyboard' => $rows],
+        ]);
     }
 
     /** A user id from "123456789" or "@username" (any bot they used), 0 if unknown. */
@@ -624,6 +826,7 @@ final class Admin
             'parse_mode' => 'HTML',
             'link_preview_options' => ['is_disabled' => true],
             'reply_markup' => ['inline_keyboard' => [
+                [['text' => '👁 View files', 'callback_data' => 'adm:vw:' . (int) Db::val('SELECT link_id FROM reports WHERE id = ?', [$reportId]), 'style' => 'primary']],
                 [
                     ['text' => '🚫 Ban link', 'callback_data' => 'adm:bl:' . $reportId, 'style' => 'danger'],
                     ['text' => '⛔ Ban uploader', 'callback_data' => 'adm:bu:' . $reportId, 'style' => 'danger'],
