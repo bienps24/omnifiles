@@ -36,7 +36,7 @@ $limits = [
      'text' => 'After auto-delete, viewers can tap Get again to receive the files one more time. Turn it off to make every open count.'],
     ['icon' => '🛡️', 'label' => 'No saving or sharing', 'value' => 'Off',
      'title' => 'Stop forwarding and saving',
-     'text' => 'Viewers can’t forward the files or save them to their device. This applies to everyone, Pro users included.'],
+     'text' => 'Off by default, so viewers can save and forward your files. Turn it on and nobody can forward them or save them to their device.'],
 ];
 ?>
 <main id="main">
@@ -174,7 +174,6 @@ $limits = [
                 <li>Everything in Free</li>
                 <li>Unlimited files in one link</li>
                 <li>Auto-delete after 30 or 60 minutes too</li>
-                <li>Save and forward files from any link</li>
                 <li>No ads, on OmniFiles and your clone bots</li>
             </ul>
             <a class="btn" href="<?= $proUrl ?>">Get Pro in Telegram</a>
@@ -186,7 +185,7 @@ $limits = [
     <h2>Questions</h2>
     <details>
         <summary>Is OmniFiles free?</summary>
-        <p>Yes. Uploading, sharing and limits are free. Pro removes ads and adds unlimited files per link, longer auto-delete and saving and forwarding. It costs <?= (int) $c['pro'] ?> Stars once.</p>
+        <p>Yes. Uploading, sharing and limits are free. Pro removes ads and adds unlimited files per link and longer auto-delete. It costs <?= (int) $c['pro'] ?> Stars once.</p>
     </details>
     <details>
         <summary>Where are my files kept?</summary>

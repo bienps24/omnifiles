@@ -752,7 +752,7 @@ final class Admin
             return;
         }
         $c->say(($on ? '⭐ Pro given to ' : '✅ Pro removed from ') . self::person($userId)
-            . ($on ? "\nThey get no ads, save and forward, unlimited files and 30 / 60 min auto-delete." : ''));
+            . ($on ? "\nThey get no ads, unlimited files per link and 30 / 60 min auto-delete." : ''));
         if ($on) {
             self::tellProGift($userId);
         }

@@ -119,9 +119,8 @@ final class Deliver
     public static function deliver(Ctx $c, array $link, bool $isResend, bool $isNewUser): void
     {
         $files = Db::all('SELECT * FROM files WHERE link_id = ? ORDER BY position', [(int) $link['id']]);
-        $ownerLocked = (bool) $link['protect'];
-        $canSave = !$ownerLocked && self::viewerCanSave($c, $link);
-        $protect = !$canSave;
+        // The uploader decides: files can be saved and forwarded unless 🛡 is on for this link
+        $protect = (bool) $link['protect'];
         $sent = [];
 
         if ($link['intro']) {
@@ -148,17 +147,6 @@ final class Deliver
             $text .= "\n🔁 " . $c->t('files_resend_hint');
         }
         $rows = [];
-        // Upsell: the files are locked only because this viewer isn't Pro
-        if (!$ownerLocked && !$canSave) {
-            $text .= "\n\n" . Ui::quote('🔒 ' . $c->t('save_upsell', ['n' => App::proPrice()]));
-            $rows[] = [Ui::urlBtn(
-                $c,
-                '⭐ ' . $c->t('btn_save_pro', ['n' => App::proPrice()]),
-                'https://t.me/' . App::payBot() . '?start=ofiles_pro',
-                'success',
-                'star'
-            )];
-        }
         if ($link['resend']) {
             $rows[] = [Ui::btn($c, '🔁 ' . $c->t('btn_get_again'), 'get:' . $link['id'], 'success', 'resend')];
         }
@@ -206,20 +194,6 @@ final class Deliver
         return $seconds;
     }
 
-    /**
-     * Files can be saved and forwarded by the link owner and by Pro users.
-     * Pro is per person and works on every bot, clones included.
-     */
-    private static function viewerCanSave(Ctx $c, array $link): bool
-    {
-        if ($c->uid === null) {
-            return false;
-        }
-        if ((int) $link['owner_id'] === $c->uid) {
-            return true;
-        }
-        return (bool) Ctx::account($c->uid)['is_pro'];
-    }
 
     /** Split files into sendable groups: albums of up to 10 of the same family, others alone. */
     private static function groups(array $files): array
