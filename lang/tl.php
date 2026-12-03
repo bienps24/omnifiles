@@ -296,6 +296,8 @@ return [
     'btn_reset' => 'Ibalik sa default',
     'btn_report' => 'I-report',
     'btn_contact' => 'I-contact ang admin',
+    'btn_website' => 'Website',
+    'btn_full_terms' => 'Buong terms at privacy',
     'btn_privacy' => 'Privacy',
     'btn_pro' => 'Pro',
     'btn_add_clone' => 'Add Clone Bot',

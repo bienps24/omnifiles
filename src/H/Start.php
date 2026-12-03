@@ -98,6 +98,9 @@ final class Start
         $caption = Ui::title($c, 'help', '❓', $c->t('t_help')) . "\n\n" . Ui::quote($lines) . Ui::credit($c);
 
         $rows = [];
+        if ($c->isMain) {
+            $rows[] = [Ui::urlBtn($c, '🌐 ' . $c->t('btn_website'), App::websiteUrl(), 'primary', 'website')];
+        }
         if (App::contactUrl() !== null) {
             $rows[] = [Ui::urlBtn($c, '🎧 ' . $c->t('btn_contact'), App::contactUrl(), null, 'contact')];
         }
@@ -113,6 +116,9 @@ final class Start
     {
         $caption = Ui::title($c, 'privacy', '🔒', $c->t('t_privacy')) . "\n\n"
             . Ui::quote($c->t('privacy_text'));
-        Ui::show($c, 'privacy', $caption, [[Ui::back($c, 'hp')]]);
+        Ui::show($c, 'privacy', $caption, [
+            [Ui::urlBtn($c, '📜 ' . $c->t('btn_full_terms'), App::websiteUrl() . '/terms.php', null, 'terms')],
+            [Ui::back($c, 'hp')],
+        ]);
     }
 }

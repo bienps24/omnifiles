@@ -284,6 +284,8 @@ return [
     'btn_reset' => '恢复默认',
     'btn_report' => '举报',
     'btn_contact' => '联系管理员',
+    'btn_website' => '网站',
+    'btn_full_terms' => '完整条款与隐私',
     'btn_privacy' => '隐私',
     'btn_pro' => 'Pro',
     'btn_add_clone' => '添加克隆机器人',

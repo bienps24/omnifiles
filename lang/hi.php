@@ -284,6 +284,8 @@ return [
     'btn_reset' => 'डिफ़ॉल्ट पर लौटें',
     'btn_report' => 'रिपोर्ट करें',
     'btn_contact' => 'एडमिन से संपर्क',
+    'btn_website' => 'वेबसाइट',
+    'btn_full_terms' => 'पूरी शर्तें और प्राइवेसी',
     'btn_privacy' => 'प्राइवेसी',
     'btn_pro' => 'Pro',
     'btn_add_clone' => 'क्लोन बॉट जोड़ें',

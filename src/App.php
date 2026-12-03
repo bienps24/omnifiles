@@ -45,6 +45,12 @@ final class App
         return rtrim((string) self::env('PUBLIC_URL', ''), '/');
     }
 
+    /** The OmniFiles website (same server as the bot). */
+    public static function websiteUrl(): string
+    {
+        return self::publicUrl() !== '' ? self::publicUrl() : 'https://files.omnigate.info';
+    }
+
     /** Channel people must join before cloning, e.g. @omnigatework */
     public static function newsChannel(): string
     {

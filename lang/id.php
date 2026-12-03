@@ -284,6 +284,8 @@ return [
     'btn_reset' => 'Kembalikan default',
     'btn_report' => 'Laporkan',
     'btn_contact' => 'Hubungi admin',
+    'btn_website' => 'Situs web',
+    'btn_full_terms' => 'Ketentuan dan privasi lengkap',
     'btn_privacy' => 'Privasi',
     'btn_pro' => 'Pro',
     'btn_add_clone' => 'Tambah Bot Klon',

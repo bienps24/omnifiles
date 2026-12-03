@@ -284,6 +284,8 @@ return [
     'btn_reset' => 'デフォルトに戻す',
     'btn_report' => '報告',
     'btn_contact' => '管理者に連絡',
+    'btn_website' => 'ウェブサイト',
+    'btn_full_terms' => '利用規約とプライバシー（全文）',
     'btn_privacy' => 'プライバシー',
     'btn_pro' => 'Pro',
     'btn_add_clone' => 'クローンBotを追加',

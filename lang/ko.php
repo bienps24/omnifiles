@@ -284,6 +284,8 @@ return [
     'btn_reset' => '기본값으로',
     'btn_report' => '신고',
     'btn_contact' => '관리자 문의',
+    'btn_website' => '웹사이트',
+    'btn_full_terms' => '전체 약관 및 개인정보',
     'btn_privacy' => '개인정보',
     'btn_pro' => 'Pro',
     'btn_add_clone' => '클론 봇 추가',

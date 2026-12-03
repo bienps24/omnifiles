@@ -284,6 +284,8 @@ return [
     'btn_reset' => 'Voltar ao padrão',
     'btn_report' => 'Denunciar',
     'btn_contact' => 'Falar com o admin',
+    'btn_website' => 'Site',
+    'btn_full_terms' => 'Termos e privacidade completos',
     'btn_privacy' => 'Privacidade',
     'btn_pro' => 'Pro',
     'btn_add_clone' => 'Adicionar bot clone',

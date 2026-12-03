@@ -284,6 +284,8 @@ return [
     'btn_reset' => 'إعادة الافتراضي',
     'btn_report' => 'إبلاغ',
     'btn_contact' => 'تواصل مع المشرف',
+    'btn_website' => 'الموقع',
+    'btn_full_terms' => 'الشروط والخصوصية كاملة',
     'btn_privacy' => 'الخصوصية',
     'btn_pro' => 'Pro',
     'btn_add_clone' => 'إضافة بوت نسخة',

@@ -284,6 +284,8 @@ return [
     'btn_reset' => 'Varsayılana dön',
     'btn_report' => 'Bildir',
     'btn_contact' => 'Yöneticiyle iletişim',
+    'btn_website' => 'Web sitesi',
+    'btn_full_terms' => 'Tüm koşullar ve gizlilik',
     'btn_privacy' => 'Gizlilik',
     'btn_pro' => 'Pro',
     'btn_add_clone' => 'Klon bot ekle',

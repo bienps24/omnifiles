@@ -284,6 +284,8 @@ return [
     'btn_reset' => 'Сбросить',
     'btn_report' => 'Пожаловаться',
     'btn_contact' => 'Написать админу',
+    'btn_website' => 'Сайт',
+    'btn_full_terms' => 'Полные условия и конфиденциальность',
     'btn_privacy' => 'Конфиденциальность',
     'btn_pro' => 'Pro',
     'btn_add_clone' => 'Добавить бота-клона',

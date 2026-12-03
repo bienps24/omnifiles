@@ -284,6 +284,8 @@ return [
     'btn_reset' => 'Zurücksetzen',
     'btn_report' => 'Melden',
     'btn_contact' => 'Admin kontaktieren',
+    'btn_website' => 'Website',
+    'btn_full_terms' => 'Vollständige AGB und Datenschutz',
     'btn_privacy' => 'Datenschutz',
     'btn_pro' => 'Pro',
     'btn_add_clone' => 'Klon-Bot hinzufügen',

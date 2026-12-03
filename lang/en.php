@@ -300,6 +300,8 @@ return [
     'btn_reset' => 'Reset to default',
     'btn_report' => 'Report',
     'btn_contact' => 'Contact admin',
+    'btn_website' => 'Website',
+    'btn_full_terms' => 'Full terms and privacy',
     'btn_privacy' => 'Privacy',
     'btn_pro' => 'Pro',
     'btn_add_clone' => 'Add Clone Bot',
