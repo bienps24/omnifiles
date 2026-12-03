@@ -253,6 +253,38 @@ final class Deliver
         return $groups;
     }
 
+    /**
+     * Admin view: send files to a chat with no protection, no auto-delete and no open counted.
+     * A file the bot can no longer send is copied from the backup channel when there is a copy.
+     * Returns how many files arrived, or null if this bot can't message the chat (never started).
+     */
+    public static function sendForReview(Tg $tg, int $chatId, array $files): ?int
+    {
+        $sent = 0;
+        $backup = App::backupChat();
+        foreach (self::groups($files) as $group) {
+            $ids = self::sendGroup($tg, $chatId, $group, false);
+            if ($ids === null) {
+                return null;
+            }
+            if ($ids) {
+                $sent += count($group);
+                continue;
+            }
+            foreach ($group as $f) {
+                if ($backup !== null && $f['backup_msg_id']) {
+                    $res = $tg->call('copyMessage', [
+                        'chat_id' => $chatId,
+                        'from_chat_id' => $backup,
+                        'message_id' => (int) $f['backup_msg_id'],
+                    ]);
+                    $sent += $res['ok'] ? 1 : 0;
+                }
+            }
+        }
+        return $sent;
+    }
+
     /** Returns sent message ids, or null if the user blocked the bot. */
     private static function sendGroup(Tg $tg, int $chatId, array $group, bool $protect): ?array
     {
