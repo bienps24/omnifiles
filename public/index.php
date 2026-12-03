@@ -37,6 +37,9 @@ $limits = [
     ['icon' => '🛡️', 'label' => 'No saving or sharing', 'value' => 'Off',
      'title' => 'Stop forwarding and saving',
      'text' => 'Off by default, so viewers can save and forward your files. Turn it on and nobody can forward them or save them to their device.'],
+    ['icon' => '📣', 'label' => 'Must join', 'value' => 'Off',
+     'title' => 'Grow your channel with every link',
+     'text' => 'With Pro, viewers join your channel before they get the files. Add the bot as an admin of your channel, and every link you share brings new members.'],
 ];
 ?>
 <main id="main">
@@ -172,6 +175,7 @@ $limits = [
             <p class="plan-note">Paid once, yours for good</p>
             <ul>
                 <li>Everything in Free</li>
+                <li>Viewers join your channel before they get the files</li>
                 <li>Unlimited files in one link</li>
                 <li>Auto-delete after 30 or 60 minutes too</li>
                 <li>No ads, on OmniFiles and your clone bots</li>
@@ -185,7 +189,7 @@ $limits = [
     <h2>Questions</h2>
     <details>
         <summary>Is OmniFiles free?</summary>
-        <p>Yes. Uploading, sharing and limits are free. Pro removes ads and adds unlimited files per link and longer auto-delete. It costs <?= (int) $c['pro'] ?> Stars once.</p>
+        <p>Yes. Uploading, sharing and limits are free. Pro removes ads and adds Must join for your channel, unlimited files per link and longer auto-delete. It costs <?= (int) $c['pro'] ?> Stars once.</p>
     </details>
     <details>
         <summary>Where are my files kept?</summary>

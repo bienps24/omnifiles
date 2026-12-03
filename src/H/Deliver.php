@@ -58,6 +58,9 @@ final class Deliver
                 return;
             }
         }
+        if (!self::joinedIfNeeded($c, $link)) {
+            return;
+        }
         if ($link['password_hash'] !== null && (int) $link['owner_id'] !== $c->uid) {
             $c->setState('link_password', ['link' => (int) $link['id'], 'new' => $c->userIsNew]);
             $caption = Ui::title($c, 'password', '🔑', $c->t('t_password_needed')) . "\n\n"
@@ -66,6 +69,68 @@ final class Deliver
             return;
         }
         self::deliver($c, $link, false, $c->userIsNew);
+    }
+
+    /* ---------------- Must join (Pro) ---------------- */
+
+    /** The channel viewers must join for this link, or null when there is none to enforce. */
+    private static function mustJoinOf(Ctx $c, array $link): ?array
+    {
+        $mj = $link['must_join'] ? json_decode($link['must_join'], true) : null;
+        if (!is_array($mj) || empty($mj['id'])) {
+            return null;
+        }
+        if ((int) $link['owner_id'] === $c->uid || !Ctx::proOn($c->bot, (int) $link['owner_id'])) {
+            return null; // the owner, or the uploader is no longer Pro
+        }
+        return $mj;
+    }
+
+    /** null = can't tell (bot removed from the channel, Telegram error): let the viewer through. */
+    private static function isMember(Ctx $c, array $mj): ?bool
+    {
+        $res = $c->tg->call('getChatMember', ['chat_id' => (int) $mj['id'], 'user_id' => $c->uid]);
+        if (!$res['ok']) {
+            return null;
+        }
+        $m = $res['result'];
+        return in_array($m['status'], ['creator', 'administrator', 'member'], true)
+            || ($m['status'] === 'restricted' && !empty($m['is_member']));
+    }
+
+    /** True when the viewer may continue; otherwise shows "Join first". */
+    private static function joinedIfNeeded(Ctx $c, array $link): bool
+    {
+        $mj = self::mustJoinOf($c, $link);
+        if ($mj === null || self::isMember($c, $mj) !== false) {
+            return true;
+        }
+        $title = '<b>' . Ui::esc($mj['title']) . '</b>';
+        $caption = Ui::title($c, 'channel', '📣', $c->t('t_join_first')) . "\n\n"
+            . Ui::quote($c->t('join_first_text', ['title' => $title]));
+        Ui::show($c, 'link_ready', $caption . Ui::credit($c), [
+            [Ui::urlBtn($c, '📣 ' . $c->t('btn_join_channel'), $mj['url'], 'primary', 'channel')],
+            [Ui::btn($c, '✅ ' . $c->t('btn_joined'), 'mjc:' . $link['id'], 'success', 'done')],
+        ], true, true);
+        return false;
+    }
+
+    /** "✅ I joined": check again, then carry on with the link (password, files). */
+    public static function joinedCheck(Ctx $c, int $linkId): void
+    {
+        $link = Db::one('SELECT * FROM links WHERE id = ? AND bot_id = ?', [$linkId, $c->botId()]);
+        if ($link === null) {
+            $c->answer();
+            return;
+        }
+        $mj = self::mustJoinOf($c, $link);
+        if ($mj !== null && self::isMember($c, $mj) === false) {
+            $c->answer($c->t('not_joined_yet'), true);
+            return;
+        }
+        $c->answer('✅');
+        $c->tg->call('deleteMessage', ['chat_id' => $c->chatId, 'message_id' => (int) $c->callback['message']['message_id']]);
+        self::open($c, $link['code']);
     }
 
     private static function notice(Ctx $c, string $banner, string $titleKey, string $textKey): void

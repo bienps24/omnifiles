@@ -12,6 +12,7 @@ final class Links
         'autodelete' => 300,      // 60 or 300 seconds; Pro also 1800 or 3600
         'resend' => false,
         'protect' => false,
+        'must_join' => null,      // Pro: ['id' => chat id, 'title' => ..., 'url' => ...]
     ];
 
     public const AUTODELETE_CHOICES = [60, 300, 1800, 3600];
@@ -75,8 +76,8 @@ final class Links
         }
 
         $link = Db::one(
-            'INSERT INTO links (bot_id, owner_id, code, title, expires_at, max_people, password_hash, autodelete_sec, resend, protect)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING *',
+            'INSERT INTO links (bot_id, owner_id, code, title, expires_at, max_people, password_hash, autodelete_sec, resend, protect, must_join)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?::jsonb) RETURNING *',
             [
                 $c->botId(),
                 $ownerId,
@@ -88,6 +89,7 @@ final class Links
                 in_array((int) $d['autodelete'], self::AUTODELETE_CHOICES, true) ? (int) $d['autodelete'] : 300,
                 (bool) $d['resend'],
                 (bool) $d['protect'],
+                is_array($d['must_join']) ? json_encode($d['must_join'], JSON_UNESCAPED_UNICODE) : null,
             ]
         );
         self::addFiles($c, (int) $link['id'], $ownerId, $files);

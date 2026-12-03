@@ -139,12 +139,18 @@ final class Router
         ];
         foreach ($menu as $key => $run) {
             if ($text !== '' && in_array(Emoji::strip($text), array_map([Emoji::class, 'strip'], Lang::allOf($key)), true)) {
-                if (in_array($c->state(), ['many', 'add'], true)) {
+                if (in_array($c->state(), ['many', 'add', 'must_join'], true)) {
                     $c->setState(null);
                 }
                 $run();
                 return;
             }
+        }
+
+        // Setting up Must join: a forwarded channel post or its @username
+        if ($c->state() === 'must_join') {
+            H\Limits::mustJoinInput($c, (string) $c->stateData()['scope']);
+            return;
         }
 
         if (H\Upload::incoming($c)) {
@@ -232,6 +238,8 @@ final class Router
             'ads' => H\Limits::autodeleteSet($c, $p1, (int) $p2),
             'rs' => H\Limits::toggle($c, $p1, 'resend', $p2),
             'pr' => H\Limits::toggle($c, $p1, 'protect', $p2),
+            'mj' => H\Limits::mustJoin($c, $p1),
+            'mjx' => H\Limits::mustJoinOff($c, $p1),
             'ds' => H\Limits::show($c, 'd'),
             'dsr' => H\Limits::resetDefaults($c),
             'tz' => H\Limits::timezone($c),
@@ -240,6 +248,7 @@ final class Router
 
             // delivery
             'get' => H\Deliver::resend($c, $id),
+            'mjc' => H\Deliver::joinedCheck($c, $id),
             'pwc' => H\Deliver::passwordCancel($c),
             'rp' => H\Deliver::report($c, $id),
             'rpr' => H\Deliver::reportReason($c, $id, $p2),

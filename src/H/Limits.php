@@ -30,6 +30,7 @@ final class Limits
                 'autodelete' => (int) $d['autodelete'],
                 'resend' => (bool) $d['resend'],
                 'protect' => (bool) $d['protect'],
+                'must_join' => is_array($d['must_join']) ? $d['must_join'] : null,
             ];
         }
         $link = \Links::mine($c, (int) $scope);
@@ -46,10 +47,11 @@ final class Limits
             'autodelete' => (int) $link['autodelete_sec'],
             'resend' => (bool) $link['resend'],
             'protect' => (bool) $link['protect'],
+            'must_join' => $link['must_join'] ? json_decode($link['must_join'], true) : null,
         ];
     }
 
-    /** Save one setting. $field: expires | people | password_hash | autodelete | resend | protect */
+    /** Save one setting. $field: expires | people | password_hash | autodelete | resend | protect | must_join */
     private static function save(Ctx $c, string $scope, string $field, mixed $value): void
     {
         if ($scope === 'd') {
@@ -66,9 +68,13 @@ final class Limits
             'autodelete' => 'autodelete_sec',
             'resend' => 'resend',
             'protect' => 'protect',
+            'must_join' => 'must_join',
         ][$field];
         if ($field === 'expires') {
             $value = $value === null ? null : gmdate('c', (int) $value);
+        }
+        if ($field === 'must_join') {
+            $value = $value === null ? null : json_encode($value, JSON_UNESCAPED_UNICODE);
         }
         Db::q("UPDATE links SET $column = ? WHERE id = ? AND bot_id = ? AND owner_id = ?", [$value, (int) $scope, $c->botId(), $c->uid]);
     }
@@ -173,6 +179,7 @@ final class Limits
         $rows[] = [Ui::btn($c, '⏲ ' . $c->t('set_autodelete') . ': ' . self::minutesLabel($c, $v['autodelete']), "ad:$s", null, 'clock')];
         $rows[] = [Ui::btn($c, '🔁 ' . $c->t('set_resend') . ': ' . self::onOff($c, $v['resend']), "rs:$s:lm", $v['resend'] ? 'success' : null, 'resend')];
         $rows[] = [Ui::btn($c, '🛡 ' . $c->t('set_protect') . ': ' . self::onOff($c, $v['protect']), "pr:$s:lm", $v['protect'] ? 'success' : null, 'shield')];
+        $rows[] = [self::mustJoinButton($c, $v, $s)];
         if ($v['d']) {
             $rows[] = [Ui::btn($c, '↩️ ' . $c->t('btn_reset'), 'dsr', 'danger', 'reset')];
         } else {
@@ -409,11 +416,11 @@ final class Limits
     }
 
     /** A free user tapped a 🔒 Pro choice: why, and the way to Pro (works on clones too). */
-    private static function proOnly(Ctx $c, string $back): void
+    private static function proOnly(Ctx $c, string $back, string $textKey = 'autodelete_pro_only'): void
     {
         $c->answer('🔒 ' . $c->t('pro_only_short'));
         $caption = Ui::title($c, 'pro', '⭐', $c->t('t_pro')) . "\n\n"
-            . Ui::quote($c->t('autodelete_pro_only', ['n' => \App::proPrice()]));
+            . Ui::quote($c->t($textKey, ['n' => \App::proPrice()]));
         Ui::show($c, 'pro', $caption, [
             [Ui::urlBtn(
                 $c,
@@ -477,5 +484,105 @@ final class Limits
             $c->user['tz_offset'] = $offset;
         }
         self::show($c, 'd');
+    }
+
+    /* ---------------- must join (Pro) ---------------- */
+
+    private static function mustJoinButton(Ctx $c, array $v, string $s): array
+    {
+        $mj = $v['must_join'];
+        if (!$c->isPro()) {
+            return Ui::btn($c, '🔒 ' . $c->t('set_mustjoin') . ' ⭐', "mj:$s", 'primary', 'channel');
+        }
+        $label = $mj ? mb_strimwidth($mj['title'], 0, 28, '…') : $c->t('off');
+        return Ui::btn($c, '📣 ' . $c->t('set_mustjoin') . ': ' . $label, "mj:$s", $mj ? 'success' : null, 'channel');
+    }
+
+    /** Must join screen: how to set it up, and the channel it uses now. */
+    public static function mustJoin(Ctx $c, string $scope): void
+    {
+        $v = self::load($c, $scope);
+        if ($v === null) {
+            return;
+        }
+        if (!$c->isPro()) {
+            self::proOnly($c, "lm:$scope", 'mustjoin_pro_only');
+            return;
+        }
+        $c->setState('must_join', ['scope' => $scope]);
+        $text = $c->t('mustjoin_text', ['bot' => '@' . $c->bot['username']]);
+        if ($v['must_join']) {
+            $text .= "\n\n✅ " . $c->t('mustjoin_now', ['title' => '<b>' . Ui::esc($v['must_join']['title']) . '</b>']);
+        }
+        $caption = Ui::title($c, 'channel', '📣', $c->t('set_mustjoin')) . "\n\n" . Ui::quote($text);
+        $rows = [];
+        if ($v['must_join']) {
+            $rows[] = [Ui::btn($c, '🗑 ' . $c->t('btn_mustjoin_off'), "mjx:$scope", 'danger', 'delete')];
+        }
+        $rows[] = [Ui::back($c, "lm:$scope")];
+        Ui::show($c, 'limits', $caption, $rows);
+    }
+
+    public static function mustJoinOff(Ctx $c, string $scope): void
+    {
+        if (self::load($c, $scope) === null) {
+            return;
+        }
+        self::save($c, $scope, 'must_join', null);
+        $c->answer($c->t('mustjoin_removed'));
+        self::show($c, $scope);
+    }
+
+    /**
+     * While setting up Must join: a post forwarded from the channel, or its @username / t.me link.
+     * The bot must be an admin there, and so must the person setting it up.
+     */
+    public static function mustJoinInput(Ctx $c, string $scope): void
+    {
+        if (!$c->isPro() || self::load($c, $scope) === null) {
+            $c->setState(null);
+            return;
+        }
+        $m = $c->message;
+        $chatRef = null;
+        if (($m['forward_origin']['type'] ?? '') === 'channel') {
+            $chatRef = (int) $m['forward_origin']['chat']['id'];
+        } elseif (isset($m['forward_from_chat']['id'])) {
+            $chatRef = (int) $m['forward_from_chat']['id'];
+        } elseif (preg_match('~(?:@|t\.me/)([A-Za-z][A-Za-z0-9_]{3,})~', (string) ($m['text'] ?? ''), $match)) {
+            $chatRef = '@' . $match[1];
+        }
+        $chat = $chatRef !== null ? $c->tg->get('getChat', ['chat_id' => $chatRef]) : null;
+        if (!$chat || !in_array($chat['type'] ?? '', ['channel', 'supergroup'], true)) {
+            $c->say('❌ ' . $c->t('mustjoin_not_found'));
+            return;
+        }
+        $title = (string) ($chat['title'] ?? 'Channel');
+        $args = ['bot' => '@' . $c->bot['username'], 'title' => '<b>' . Ui::esc($title) . '</b>'];
+
+        $botMember = $c->tg->get('getChatMember', ['chat_id' => $chat['id'], 'user_id' => (int) $c->bot['id']]);
+        if (($botMember['status'] ?? '') !== 'administrator') {
+            $c->say('❌ ' . $c->t('mustjoin_bot_not_admin', $args));
+            return;
+        }
+        $me = $c->tg->get('getChatMember', ['chat_id' => $chat['id'], 'user_id' => $c->uid]);
+        if (!in_array($me['status'] ?? '', ['creator', 'administrator'], true)) {
+            $c->say('❌ ' . $c->t('mustjoin_not_admin', $args));
+            return;
+        }
+        if (!empty($chat['username'])) {
+            $url = 'https://t.me/' . $chat['username'];
+        } else {
+            $invite = $c->tg->get('createChatInviteLink', ['chat_id' => $chat['id'], 'name' => 'OmniFiles']);
+            $url = $invite['invite_link'] ?? null;
+            if ($url === null) {
+                $c->say('❌ ' . $c->t('mustjoin_no_invite', $args));
+                return;
+            }
+        }
+
+        self::save($c, $scope, 'must_join', ['id' => (int) $chat['id'], 'title' => mb_substr($title, 0, 64), 'url' => $url]);
+        $c->setState(null);
+        self::show($c, $scope, true, '✅ ' . $c->t('mustjoin_set', ['title' => '<b>' . Ui::esc($title) . '</b>']));
     }
 }
