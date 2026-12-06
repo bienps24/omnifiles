@@ -1,0 +1,458 @@
+{
+ "icons": [
+  {
+   "file": "check.webm",
+   "emoji": "✅"
+  },
+  {
+   "file": "cross.webm",
+   "emoji": "❌"
+  },
+  {
+   "file": "close.webm",
+   "emoji": "✖️"
+  },
+  {
+   "file": "plus.webm",
+   "emoji": "➕"
+  },
+  {
+   "file": "question.webm",
+   "emoji": "❓"
+  },
+  {
+   "file": "info.webm",
+   "emoji": "ℹ️"
+  },
+  {
+   "file": "prohibited.webm",
+   "emoji": "🚫"
+  },
+  {
+   "file": "no_entry.webm",
+   "emoji": "⛔"
+  },
+  {
+   "file": "green.webm",
+   "emoji": "🟢"
+  },
+  {
+   "file": "new.webm",
+   "emoji": "🆕"
+  },
+  {
+   "file": "pause.webm",
+   "emoji": "⏸️"
+  },
+  {
+   "file": "record.webm",
+   "emoji": "⏺️"
+  },
+  {
+   "file": "warning.webm",
+   "emoji": "⚠️"
+  },
+  {
+   "file": "num0.webm",
+   "emoji": "0️⃣"
+  },
+  {
+   "file": "num1.webm",
+   "emoji": "1️⃣"
+  },
+  {
+   "file": "num2.webm",
+   "emoji": "2️⃣"
+  },
+  {
+   "file": "num3.webm",
+   "emoji": "3️⃣"
+  },
+  {
+   "file": "num4.webm",
+   "emoji": "4️⃣"
+  },
+  {
+   "file": "num5.webm",
+   "emoji": "5️⃣"
+  },
+  {
+   "file": "num6.webm",
+   "emoji": "6️⃣"
+  },
+  {
+   "file": "num7.webm",
+   "emoji": "7️⃣"
+  },
+  {
+   "file": "num8.webm",
+   "emoji": "8️⃣"
+  },
+  {
+   "file": "num9.webm",
+   "emoji": "9️⃣"
+  },
+  {
+   "file": "back.webm",
+   "emoji": "⬅️"
+  },
+  {
+   "file": "prev.webm",
+   "emoji": "◀️"
+  },
+  {
+   "file": "next.webm",
+   "emoji": "▶️"
+  },
+  {
+   "file": "up.webm",
+   "emoji": "⬆️"
+  },
+  {
+   "file": "down.webm",
+   "emoji": "⬇️"
+  },
+  {
+   "file": "return.webm",
+   "emoji": "↩️"
+  },
+  {
+   "file": "folder.webm",
+   "emoji": "📁"
+  },
+  {
+   "file": "folders.webm",
+   "emoji": "🗂️"
+  },
+  {
+   "file": "books.webm",
+   "emoji": "📚"
+  },
+  {
+   "file": "document.webm",
+   "emoji": "📄"
+  },
+  {
+   "file": "receipt.webm",
+   "emoji": "🧾"
+  },
+  {
+   "file": "scroll.webm",
+   "emoji": "📜"
+  },
+  {
+   "file": "picture.webm",
+   "emoji": "🖼️"
+  },
+  {
+   "file": "clapper.webm",
+   "emoji": "🎬"
+  },
+  {
+   "file": "film.webm",
+   "emoji": "🎞️"
+  },
+  {
+   "file": "music.webm",
+   "emoji": "🎵"
+  },
+  {
+   "file": "headphones.webm",
+   "emoji": "🎧"
+  },
+  {
+   "file": "mic.webm",
+   "emoji": "🎤"
+  },
+  {
+   "file": "label.webm",
+   "emoji": "🏷️"
+  },
+  {
+   "file": "paperclip.webm",
+   "emoji": "📎"
+  },
+  {
+   "file": "link.webm",
+   "emoji": "🔗"
+  },
+  {
+   "file": "lock.webm",
+   "emoji": "🔒"
+  },
+  {
+   "file": "key.webm",
+   "emoji": "🔑"
+  },
+  {
+   "file": "shield.webm",
+   "emoji": "🛡️"
+  },
+  {
+   "file": "trash.webm",
+   "emoji": "🗑️"
+  },
+  {
+   "file": "outbox.webm",
+   "emoji": "📤"
+  },
+  {
+   "file": "mailbox.webm",
+   "emoji": "📭"
+  },
+  {
+   "file": "pencil.webm",
+   "emoji": "✏️"
+  },
+  {
+   "file": "clipboard.webm",
+   "emoji": "📋"
+  },
+  {
+   "file": "search.webm",
+   "emoji": "🔎"
+  },
+  {
+   "file": "tools.webm",
+   "emoji": "🛠️"
+  },
+  {
+   "file": "refresh.webm",
+   "emoji": "🔄"
+  },
+  {
+   "file": "repeat.webm",
+   "emoji": "🔁"
+  },
+  {
+   "file": "gear.webm",
+   "emoji": "⚙️"
+  },
+  {
+   "file": "slider.webm",
+   "emoji": "🎚️"
+  },
+  {
+   "file": "palette.webm",
+   "emoji": "🎨"
+  },
+  {
+   "file": "save.webm",
+   "emoji": "💾"
+  },
+  {
+   "file": "person.webm",
+   "emoji": "👤"
+  },
+  {
+   "file": "people.webm",
+   "emoji": "👥"
+  },
+  {
+   "file": "robot.webm",
+   "emoji": "🤖"
+  },
+  {
+   "file": "globe_lines.webm",
+   "emoji": "🌐"
+  },
+  {
+   "file": "earth.webm",
+   "emoji": "🌍"
+  },
+  {
+   "file": "calendar.webm",
+   "emoji": "📅"
+  },
+  {
+   "file": "clock_face.webm",
+   "emoji": "🕐"
+  },
+  {
+   "file": "timer.webm",
+   "emoji": "⏲️"
+  },
+  {
+   "file": "hourglass.webm",
+   "emoji": "⏳"
+  },
+  {
+   "file": "infinity.webm",
+   "emoji": "♾️"
+  },
+  {
+   "file": "star.webm",
+   "emoji": "⭐"
+  },
+  {
+   "file": "sparkles.webm",
+   "emoji": "✨"
+  },
+  {
+   "file": "zap.webm",
+   "emoji": "⚡"
+  },
+  {
+   "file": "bulb.webm",
+   "emoji": "💡"
+  },
+  {
+   "file": "gift.webm",
+   "emoji": "🎁"
+  },
+  {
+   "file": "party.webm",
+   "emoji": "🎉"
+  },
+  {
+   "file": "rocket.webm",
+   "emoji": "🚀"
+  },
+  {
+   "file": "plane.webm",
+   "emoji": "✈️"
+  },
+  {
+   "file": "loudspeaker.webm",
+   "emoji": "📢"
+  },
+  {
+   "file": "megaphone.webm",
+   "emoji": "📣"
+  },
+  {
+   "file": "flag.webm",
+   "emoji": "🚩"
+  },
+  {
+   "file": "eye.webm",
+   "emoji": "👁️"
+  },
+  {
+   "file": "chart.webm",
+   "emoji": "📊"
+  }
+ ],
+ "omni": [
+  {
+   "file": "01_happy.webm",
+   "emoji": "😀"
+  },
+  {
+   "file": "02_wave.webm",
+   "emoji": "👋"
+  },
+  {
+   "file": "03_wink.webm",
+   "emoji": "😉"
+  },
+  {
+   "file": "04_love.webm",
+   "emoji": "😍"
+  },
+  {
+   "file": "05_laugh.webm",
+   "emoji": "😂"
+  },
+  {
+   "file": "06_sad.webm",
+   "emoji": "😢"
+  },
+  {
+   "file": "07_surprised.webm",
+   "emoji": "😮"
+  },
+  {
+   "file": "08_think.webm",
+   "emoji": "🤔"
+  },
+  {
+   "file": "09_sleep.webm",
+   "emoji": "😴"
+  },
+  {
+   "file": "10_cool.webm",
+   "emoji": "😎"
+  },
+  {
+   "file": "11_check.webm",
+   "emoji": "✅"
+  },
+  {
+   "file": "12_link.webm",
+   "emoji": "🔗"
+  },
+  {
+   "file": "13_lock.webm",
+   "emoji": "🔒"
+  },
+  {
+   "file": "14_clock.webm",
+   "emoji": "⏲️"
+  },
+  {
+   "file": "15_star.webm",
+   "emoji": "⭐"
+  },
+  {
+   "file": "16_party.webm",
+   "emoji": "🎉"
+  },
+  {
+   "file": "17_folder.webm",
+   "emoji": "📁"
+  },
+  {
+   "file": "18_send.webm",
+   "emoji": "📤"
+  },
+  {
+   "file": "19_angry.webm",
+   "emoji": "😡"
+  },
+  {
+   "file": "20_thanks.webm",
+   "emoji": "🙏"
+  },
+  {
+   "file": "21_thumbsup.webm",
+   "emoji": "👍"
+  },
+  {
+   "file": "22_mindblown.webm",
+   "emoji": "🤯"
+  },
+  {
+   "file": "23_fire.webm",
+   "emoji": "🔥"
+  },
+  {
+   "file": "24_money.webm",
+   "emoji": "💰"
+  },
+  {
+   "file": "25_heart.webm",
+   "emoji": "❤️"
+  },
+  {
+   "file": "26_gift.webm",
+   "emoji": "🎁"
+  },
+  {
+   "file": "27_crying.webm",
+   "emoji": "😭"
+  },
+  {
+   "file": "28_eyes.webm",
+   "emoji": "👀"
+  },
+  {
+   "file": "29_hundred.webm",
+   "emoji": "💯"
+  },
+  {
+   "file": "30_salute.webm",
+   "emoji": "🫡"
+  }
+ ]
+}
