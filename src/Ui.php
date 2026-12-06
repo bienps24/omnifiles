@@ -35,6 +35,7 @@ final class Ui
         'paused' => '27_paused_expired',
         'deleted' => '28_deleted',
         'report' => '29_report',
+        'official' => '30_official',
     ];
 
 

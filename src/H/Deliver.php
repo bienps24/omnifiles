@@ -187,6 +187,16 @@ final class Deliver
         // The uploader decides: files can be saved and forwarded unless 🛡 is on for this link
         $protect = (bool) $link['protect'];
         $sent = [];
+        $official = \Links::isOfficial($c, $link);
+
+        if ($official) {
+            $caption = Ui::title($c, 'official', '✅', $c->t('official_label') . ' · OmniFiles') . "\n\n"
+                . Ui::quote('<b>' . Ui::esc($link['title']) . "</b>\n" . $c->t('official_from'));
+            $m = Ui::show($c, 'official', $caption, [], true, true);
+            if ($m) {
+                $sent[] = (int) $m['message_id'];
+            }
+        }
 
         if ($link['intro']) {
             $m = $c->tg->get('sendMessage', ['chat_id' => $c->chatId, 'text' => $link['intro'], 'protect_content' => $protect]);
@@ -215,11 +225,21 @@ final class Deliver
         if ($link['resend']) {
             $rows[] = [Ui::btn($c, '🔁 ' . $c->t('btn_get_again'), 'get:' . $link['id'], 'success', 'resend')];
         }
-        $rows[] = [Ui::btn($c, '⚠️ ' . $c->t('btn_report'), 'rp:' . $link['id'], null, 'report')];
-        $ad = Ui::ad($c);
-        if ($ad) {
-            $text .= $ad[0];
-            $rows[] = $ad[1];
+        if ($official) {
+            // No report button and no random ad: the buttons point to OmniFiles itself
+            $text = '✅ <b>' . $c->t('official_after') . "</b>\n\n" . $text;
+            $rows[] = [Ui::btn($c, '🚀 ' . $c->t('btn_start_sharing'), 'wl', 'success', 'rocket')];
+            $rows[] = [
+                Ui::urlBtn($c, '📣 ' . $c->t('btn_updates'), 'https://t.me/' . ltrim(App::newsChannel(), '@'), 'primary', 'channel'),
+                Ui::urlBtn($c, '🌐 ' . $c->t('btn_website'), App::websiteUrl(), null, 'website'),
+            ];
+        } else {
+            $rows[] = [Ui::btn($c, '⚠️ ' . $c->t('btn_report'), 'rp:' . $link['id'], null, 'report')];
+            $ad = Ui::ad($c);
+            if ($ad) {
+                $text .= $ad[0];
+                $rows[] = $ad[1];
+            }
         }
         $info = $c->tg->get('sendMessage', [
             'chat_id' => $c->chatId,

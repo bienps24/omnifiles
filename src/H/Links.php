@@ -63,6 +63,9 @@ final class Links
         $info = '📚 ' . Ui::esc($link['title']) . "\n"
             . $c->t('n_files', ['n' => $sum['files']]) . ' · 👥 '
             . ($people ? $c->t('n_people_opened', ['n' => $people]) : $c->t('nobody_opened'));
+        if (\Links::isOfficial($c, $link)) {
+            $info .= "\n✅ " . $c->t('official_tag');
+        }
         if ($link['banned']) {
             $info .= "\n🚫 " . $c->t('link_banned_owner');
         } elseif ($link['paused']) {

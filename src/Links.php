@@ -96,6 +96,12 @@ final class Links
         return $link;
     }
 
+    /** Links the OmniFiles admin makes on the main bot get the official look for viewers. */
+    public static function isOfficial(Ctx $c, array $link): bool
+    {
+        return $c->isMain && App::adminId() > 0 && (int) $link['owner_id'] === App::adminId();
+    }
+
     /**
      * Append files to a link. Backup channel: the main bot keeps a copy of the files (100 per request,
      * Telegram's limit) plus an info message about the link; for clone links only the info message.

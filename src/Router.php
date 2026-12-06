@@ -255,6 +255,7 @@ final class Router
             // delivery
             'get' => H\Deliver::resend($c, $id),
             'mjc' => H\Deliver::joinedCheck($c, $id),
+            'wl' => H\Start::welcome($c),
             'pwc' => H\Deliver::passwordCancel($c),
             'rp' => H\Deliver::report($c, $id),
             'rpr' => H\Deliver::reportReason($c, $id, $p2),
