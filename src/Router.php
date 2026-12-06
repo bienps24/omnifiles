@@ -34,7 +34,13 @@ final class Router
 
         $from = $c->message['from'] ?? $c->callback['from'] ?? null;
         $chatType = $c->message['chat']['type'] ?? $c->callback['message']['chat']['type'] ?? 'private';
-        if ($from === null || $chatType !== 'private' || !empty($from['is_bot'])) {
+        // Only private chats, except the admin buttons under link info in the backup channel
+        $backupButton = $c->callback !== null
+            && $bot['is_main']
+            && str_starts_with((string) ($c->callback['data'] ?? ''), 'adm:')
+            && App::backupChat() !== null
+            && (string) ($c->callback['message']['chat']['id'] ?? '') === (string) App::backupChat();
+        if ($from === null || ($chatType !== 'private' && !$backupButton) || !empty($from['is_bot'])) {
             return;
         }
 

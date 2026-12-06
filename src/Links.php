@@ -96,23 +96,30 @@ final class Links
         return $link;
     }
 
-    /** Append files to a link, and keep a copy in the backup channel (main bot only). */
+    /**
+     * Append files to a link. Backup channel: the main bot keeps a copy of the files (100 per request,
+     * Telegram's limit) plus an info message about the link; for clone links only the info message.
+     */
     public static function addFiles(Ctx $c, int $linkId, int $ownerId, array $files): void
     {
         $position = (int) Db::val('SELECT COALESCE(MAX(position), 0) FROM files WHERE link_id = ?', [$linkId]);
+        $hadFiles = $position > 0;
+        $files = array_values($files);
 
         $backupIds = [];
         $backup = App::backupChat();
         if ($c->isMain && $backup !== null && $files) {
-            $ids = array_map(fn($f) => (int) $f['message_id'], $files);
-            $copied = $c->tg->get('copyMessages', [
-                'chat_id' => $backup,
-                'from_chat_id' => $ownerId,
-                'message_ids' => $ids,
-            ]);
-            if (is_array($copied)) {
-                foreach ($copied as $i => $m) {
-                    $backupIds[$i] = (int) $m['message_id'];
+            foreach (array_chunk($files, 100, true) as $chunk) {
+                $copied = $c->tg->get('copyMessages', [
+                    'chat_id' => $backup,
+                    'from_chat_id' => $ownerId,
+                    'message_ids' => array_values(array_map(fn($f) => (int) $f['message_id'], $chunk)),
+                ]);
+                if (is_array($copied)) {
+                    $keys = array_keys($chunk);
+                    foreach (array_values($copied) as $i => $m) {
+                        $backupIds[$keys[$i]] = (int) $m['message_id'];
+                    }
                 }
             }
         }
@@ -123,6 +130,14 @@ final class Links
                 'INSERT INTO files (link_id, position, kind, file_id, file_unique_id, caption, size, backup_msg_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
                 [$linkId, $position, $f['kind'], $f['file_id'], $f['file_unique_id'] ?? null, $f['caption'] ?? null, (int) ($f['size'] ?? 0), $backupIds[$i] ?? null]
             );
+        }
+
+        if ($backup !== null && $files) {
+            try {
+                \H\Admin::backupNotice($c, $linkId, count($files), $hadFiles, $backupIds[0] ?? null);
+            } catch (Throwable $e) {
+                App::log('backup notice failed: ' . $e->getMessage()); // never stops an upload
+            }
         }
     }
 

@@ -257,6 +257,7 @@ final class Admin
             return;
         }
         if (!self::global($c)) {
+            $c->answer();
             return;
         }
         switch ($action) {
@@ -285,6 +286,9 @@ final class Admin
                 self::allLinks($c, $page, $uploader, true);
                 return;
             case 'vw':
+                if (($c->callback['message']['chat']['type'] ?? 'private') !== 'private') {
+                    $c->chatId = $c->uid; // from the backup channel: files go to the admin's own chat
+                }
                 [$linkId, $offset] = array_map('intval', explode('.', $arg . '.0'));
                 $link = Db::one('SELECT l.*, b.username FROM links l JOIN bots b ON b.id = l.bot_id WHERE l.id = ?', [$linkId]);
                 if ($link !== null) {
@@ -693,6 +697,52 @@ final class Admin
             array_unshift($rows, [Ui::btn($c, '👁 Next ' . min(self::VIEW_BATCH, $total - $shownTo) . ' files', 'adm:vw:' . $link['id'] . '.' . $shownTo, 'primary')]);
         }
         $c->say($note . "\n\n" . self::linkCard($link), ['inline_keyboard' => $rows]);
+    }
+
+    /**
+     * Backup channel: who uploaded a link, where, and buttons to act on it.
+     * Posted by the main bot, also for clone links (whose files the main bot can't copy).
+     */
+    public static function backupNotice(Ctx $c, int $linkId, int $count, bool $added, ?int $replyTo): void
+    {
+        $backup = App::backupChat();
+        $link = Db::one('SELECT l.*, b.username, b.is_main FROM links l JOIN bots b ON b.id = l.bot_id WHERE l.id = ?', [$linkId]);
+        if ($backup === null || $link === null) {
+            return;
+        }
+        $main = $c->isMain ? $c->bot : Db::one('SELECT * FROM bots WHERE is_main LIMIT 1');
+        $tg = $c->isMain ? $c->tg : new Tg((string) Crypto::decrypt($main['token_enc']));
+
+        // Time in the admin's own time zone
+        $tz = (int) (Db::val('SELECT tz_offset FROM users WHERE bot_id = ? AND user_id = ?', [(int) $main['id'], App::adminId()]) ?? 0);
+        $when = gmdate('M j, H:i', time() + $tz * 60) . ' (UTC' . ($tz >= 0 ? '+' : '-') . rtrim(rtrim(number_format(abs($tz) / 60, 1), '0'), '.') . ')';
+
+        $files = $count . ($count === 1 ? ' file' : ' files');
+        $head = $added
+            ? "➕ <b>$files added</b>"
+            : "📤 <b>New link</b> · $files";
+        if (!$link['is_main']) {
+            $head .= " · clone @{$link['username']}";
+        }
+        $text = $head . "\n"
+            . '<b>' . Ui::esc($link['title']) . "</b>\n"
+            . "https://t.me/{$link['username']}?start={$link['code']}\n\n"
+            . '👤 ' . self::person((int) $link['owner_id'], (int) $link['bot_id']) . "\n"
+            . self::uploaderStats((int) $link['owner_id']) . "\n"
+            . "🕐 $when";
+
+        $params = [
+            'chat_id' => $backup,
+            'text' => $text,
+            'parse_mode' => 'HTML',
+            'link_preview_options' => ['is_disabled' => true],
+            // Clone links: the files aren't in the channel, so offer to see them
+            'reply_markup' => ['inline_keyboard' => self::linkButtons($c, $link, !$link['is_main'])],
+        ];
+        if ($replyTo !== null) {
+            $params['reply_parameters'] = ['message_id' => $replyTo, 'allow_sending_without_reply' => true];
+        }
+        $tg->call('sendMessage', $params);
     }
 
     /** After a ban button on a link card: show the new state on the same card. */
