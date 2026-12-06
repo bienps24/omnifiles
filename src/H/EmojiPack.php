@@ -11,7 +11,7 @@ use Emoji;
  * then makes the bot use the icon pack everywhere.
  *
  *   /emojipack        build (or rebuild) both packs, then map the icons to the bot's emoji
- *   /emojipack map    only map again, from packs that already exist
+ *   /emojipack map    only map again (and update the pack titles), from packs that already exist
  *
  * Packs (owned by ADMIN_ID, made by the main bot):
  *   omni_icons_by_<bot>  one icon for every emoji the bot uses  → mapped, shown in all texts and buttons
@@ -21,7 +21,7 @@ final class EmojiPack
 {
     private const SETS = [
         'icons' => ['slug' => 'omni_icons', 'title' => 'OmniFiles Icons', 'map' => true],
-        'omni' => ['slug' => 'omni', 'title' => 'Omni · OmniFiles', 'map' => false],
+        'omni' => ['slug' => 'omni', 'title' => 'Omni', 'map' => false],
     ];
 
     /** Telegram takes at most 50 emoji when a pack is created; the rest are added one by one. */
@@ -52,6 +52,7 @@ final class EmojiPack
             $lines = [];
             foreach (self::SETS as $key => $set) {
                 $name = $set['slug'] . '_by_' . $c->bot['username'];
+                $set['title'] = self::title($set['title']);
                 if (!$onlyMap) {
                     $error = self::build($c, $name, $set['title'], $key, $manifest[$key]);
                     if ($error !== null) {
@@ -63,6 +64,9 @@ final class EmojiPack
                 if (!$pack) {
                     $lines[] = "❌ <b>{$set['title']}</b>: pack not found. Send /emojipack to build it.";
                     continue;
+                }
+                if (($pack['title'] ?? '') !== $set['title']) {
+                    $c->tg->call('setStickerSetTitle', ['name' => $name, 'title' => $set['title']]);
                 }
                 $count = count($pack['stickers']);
                 $line = "✅ <b>{$set['title']}</b>: $count emoji\nt.me/addemoji/$name";
@@ -83,6 +87,13 @@ final class EmojiPack
         } finally {
             Db::q("DELETE FROM settings WHERE key = 'emojipack_running'");
         }
+    }
+
+    /** "OmniFiles Icons · @omnigatework": the pack title carries the updates channel (NEWS_CHANNEL). */
+    private static function title(string $base): string
+    {
+        $channel = ltrim(App::newsChannel(), '@');
+        return mb_substr($channel !== '' ? "$base · @$channel" : $base, 0, 64);
     }
 
     /** Create the pack from scratch (an old one with the same name is deleted first). Returns an error or null. */
