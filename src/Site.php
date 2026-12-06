@@ -29,6 +29,12 @@ final class Site
         return $config;
     }
 
+    /** One of the Omni icons (same set as the bot's emoji). */
+    public static function icon(string $name, int $size = 20): string
+    {
+        return '<img class="ico" src="/assets/icons/' . self::e($name) . '.svg" width="' . $size . '" height="' . $size . '" alt="">';
+    }
+
     public static function e(string|int $value): string
     {
         return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');

@@ -80,9 +80,12 @@ $admin = App::adminId();
 if ($admin) {
     $adminCommands = array_merge($commands['en'], [
         ['command' => 'admin', 'description' => '🛠 Admin panel: stats, ads, reports'],
+        ['command' => 'emojipack', 'description' => '🛠 /emojipack: build the Omni emoji packs'],
         ['command' => 'emojis', 'description' => '🛠 Premium emoji: set / still normal'],
         ['command' => 'setemoji', 'description' => '🛠 /setemoji + Premium emoji'],
         ['command' => 'delemoji', 'description' => '🛠 /delemoji 🔗 → normal emoji again'],
+        ['command' => 'alllinks', 'description' => '🛠 /alllinks [id or @username]: every link'],
+        ['command' => 'view', 'description' => '🛠 /view <code or link>: see the files'],
         ['command' => 'link', 'description' => '🛠 /link <code>: who uploaded it'],
         ['command' => 'user', 'description' => '🛠 /user <id or @username>: user info'],
         ['command' => 'addpro', 'description' => '🛠 /addpro <id or @username>: give Pro'],

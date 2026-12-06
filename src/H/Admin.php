@@ -22,6 +22,7 @@ use Ui;
  *   /view <code or link>    see the files of any link yourself, then ban from there
  *   /addpro <id|@username>  give Pro by hand (the user gets a message)
  *   /delpro <id|@username>  take Pro back
+ *   /emojipack [map]        build the Omni emoji packs and switch the bot to them
  *   /emojis                 every emoji the bot uses: Premium or still normal
  *   /setemoji 🔗📁✅         (Premium emoji) each replaces the normal emoji it is based on
  *   /setemoji 🗂 <Premium>   the Premium emoji replaces 🗂
@@ -47,6 +48,9 @@ final class Admin
         switch ($command) {
             case '/emojis':
                 self::emojiList($c);
+                return true;
+            case '/emojipack':
+                EmojiPack::command($c, $arg);
                 return true;
             case '/setemoji':
                 self::emojiSet($c, $arg);

@@ -19,25 +19,25 @@ Site::header($c);
 
 // The six buttons of the bot's Limits screen, and what each one does
 $limits = [
-    ['icon' => '⏳', 'label' => 'Expires', 'value' => 'Never',
+    ['icon' => 'hourglass', 'label' => 'Expires', 'value' => 'Never',
      'title' => 'Close the link on a date you choose',
      'text' => 'Pick a day and time, and the link stops working after it. Leave it on Never to keep it open.'],
-    ['icon' => '👥', 'label' => 'People', 'value' => 'No limit',
+    ['icon' => 'people', 'label' => 'People', 'value' => 'No limit',
      'title' => 'Let only a set number of people in',
      'text' => 'Choose how many people can open the link. When the last spot is taken, it closes for everyone else.'],
-    ['icon' => '🔑', 'label' => 'Password', 'value' => 'Off',
+    ['icon' => 'key', 'label' => 'Password', 'value' => 'Off',
      'title' => 'Ask for a password first',
      'text' => 'Viewers type the password in the chat before the bot sends anything. Change or remove it any time.'],
-    ['icon' => '⏲️', 'label' => 'Auto-delete', 'value' => '5 min',
+    ['icon' => 'timer', 'label' => 'Auto-delete', 'value' => '5 min',
      'title' => 'Remove the files from the viewer’s chat',
      'text' => 'The files disappear from the viewer’s chat 1 or 5 minutes after they arrive. Pro adds 30 and 60 minutes.'],
-    ['icon' => '🔁', 'label' => 'Re-send', 'value' => 'On',
+    ['icon' => 'repeat', 'label' => 'Re-send', 'value' => 'On',
      'title' => 'Let viewers get the files again',
      'text' => 'After auto-delete, viewers can tap Get again to receive the files one more time. Turn it off to make every open count.'],
-    ['icon' => '🛡️', 'label' => 'No saving or sharing', 'value' => 'Off',
+    ['icon' => 'shield', 'label' => 'No saving or sharing', 'value' => 'Off',
      'title' => 'Stop forwarding and saving',
      'text' => 'Off by default, so viewers can save and forward your files. Turn it on and nobody can forward them or save them to their device.'],
-    ['icon' => '📣', 'label' => 'Must join', 'value' => 'Off',
+    ['icon' => 'megaphone', 'label' => 'Must join', 'value' => 'Off',
      'title' => 'Grow your channel with every link',
      'text' => 'With Pro, viewers join your channel before they get the files. Add the bot as an admin of your channel, and every link you share brings new members.'],
 ];
@@ -79,16 +79,16 @@ $limits = [
                 </div>
                 <div class="msg msg-in typing step" aria-hidden="true"><i></i><i></i><i></i></div>
                 <div class="msg msg-in reply step">
-                    <p class="reply-title">✅ Link ready</p>
-                    <p class="reply-quote">📚 Trip photos · 6 files</p>
-                    <p class="reply-link">🔗 t.me/<?= $bot ?>?start=k32qxck4oh</p>
+                    <p class="reply-title"><?= Site::icon('check', 18) ?> Link ready</p>
+                    <p class="reply-quote"><?= Site::icon('books', 18) ?> Trip photos · 6 files</p>
+                    <p class="reply-link"><?= Site::icon('link', 18) ?> t.me/<?= $bot ?>?start=k32qxck4oh</p>
                     <p class="reply-hint">Share it with anyone. Whoever taps the link gets the files.</p>
                     <span class="time">10:24</span>
                 </div>
                 <div class="keys step" aria-hidden="true">
-                    <span>📤 Share</span><span>📋 Copy link</span>
-                    <span>✏️ Rename</span><span>➕ Add files</span>
-                    <span class="wide">⚙️ Options</span>
+                    <span><?= Site::icon('outbox', 16) ?> Share</span><span><?= Site::icon('clipboard', 16) ?> Copy link</span>
+                    <span><?= Site::icon('pencil', 16) ?> Rename</span><span><?= Site::icon('plus', 16) ?> Add files</span>
+                    <span class="wide"><?= Site::icon('gear', 16) ?> Options</span>
                 </div>
             </div>
         </div>
@@ -126,7 +126,7 @@ $limits = [
         <div class="limit-keys" role="group" aria-label="Link limits">
             <?php foreach ($limits as $i => $l): ?>
                 <button type="button" class="limit-key" data-i="<?= $i ?>" aria-pressed="<?= $i === 0 ? 'true' : 'false' ?>" aria-controls="limit-panel">
-                    <?= $l['icon'] ?> <?= Site::e($l['label']) ?>: <?= Site::e($l['value']) ?>
+                    <?= Site::icon($l['icon'], 22) ?> <?= Site::e($l['label']) ?>: <?= Site::e($l['value']) ?>
                 </button>
             <?php endforeach; ?>
         </div>

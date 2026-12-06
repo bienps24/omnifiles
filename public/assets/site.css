@@ -107,6 +107,12 @@ a {
     left: 0.5rem;
 }
 
+/* Omni icons: the same set the bot uses for its emoji */
+.ico {
+    display: inline-block;
+    vertical-align: -0.22em;
+}
+
 /* ---------- Buttons ---------- */
 
 .btn {
